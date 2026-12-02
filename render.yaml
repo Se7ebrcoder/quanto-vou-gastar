@@ -1,0 +1,25 @@
+# Backend no Render (plano gratuito). Crie em: Render → New → Blueprint → este repositório.
+# A chave de servidor (GOOGLE_MAPS_SERVER_KEY) é pedida pelo Render na criação e fica só lá.
+services:
+  - type: web
+    name: qvg-api
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci && npm run build --workspace backend
+    startCommand: npm run start --workspace backend
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: CORS_ORIGINS
+        value: https://se7ebrcoder.github.io
+      - key: GOOGLE_MAPS_SERVER_KEY
+        sync: false

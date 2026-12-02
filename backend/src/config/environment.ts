@@ -12,6 +12,14 @@ const environmentSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(60),
   RATE_LIMIT_WINDOW: z.string().default('1 minute'),
   EXTERNAL_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+  /**
+   * "true" quando o servidor roda atrás de um proxy (Render, Cloud Run...): usa o IP real do
+   * visitante (X-Forwarded-For) no limite de requisições, em vez do IP do proxy.
+   */
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;

@@ -20,6 +20,7 @@ export async function buildApp({ env, fetchFn, logger = true }: BuildAppOptions)
   const app = Fastify({
     logger: logger ? { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } : false,
     bodyLimit: 512 * 1024,
+    trustProxy: env.TRUST_PROXY,
   });
 
   await app.register(helmet);

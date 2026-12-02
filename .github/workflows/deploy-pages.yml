@@ -1,0 +1,68 @@
+# Publica o site (frontend) no GitHub Pages a cada push na branch main.
+# Configuração no GitHub (Settings):
+#   - Pages → Source: "GitHub Actions"
+#   - Secrets and variables → Actions:
+#       Secret   VITE_GOOGLE_MAPS_BROWSER_KEY  chave de NAVEGADOR (restrita por referenciador)
+#       Variable VITE_API_BASE_URL             endereço do backend (ex.: https://qvg-api.onrender.com)
+#       Variable VITE_GOOGLE_MAPS_MAP_ID       opcional (padrão: DEMO_MAP_ID)
+# A chave de SERVIDOR nunca entra aqui: ela fica só no backend.
+name: Publicar site no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Testes
+        run: npm run test --workspace frontend
+
+      - name: Build do site
+        run: npm run build --workspace frontend
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_GOOGLE_MAPS_BROWSER_KEY: ${{ secrets.VITE_GOOGLE_MAPS_BROWSER_KEY }}
+          VITE_GOOGLE_MAPS_MAP_ID: ${{ vars.VITE_GOOGLE_MAPS_MAP_ID }}
+
+      # GitHub Pages não conhece as rotas do app: o 404.html (cópia do index) abre o app
+      # em links diretos como /quanto-vou-gastar/veiculos.
+      - name: Fallback de rotas
+        run: |
+          cp frontend/dist/index.html frontend/dist/404.html
+          touch frontend/dist/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

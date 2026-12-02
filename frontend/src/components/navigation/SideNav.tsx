@@ -9,7 +9,7 @@ export function SideNav() {
   return (
     <aside className="sticky top-0 z-40 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex">
       <div className="mb-6 flex items-center gap-2 px-2">
-        <img src="/icons/icon.svg" alt="" className="size-9 rounded-xl" />
+        <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" className="size-9 rounded-xl" />
         <span className="leading-tight font-extrabold text-ink">{APP_NAME}</span>
       </div>
       <nav aria-label="Navegação principal">

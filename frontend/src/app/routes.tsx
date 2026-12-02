@@ -8,7 +8,8 @@ import { RouteLoading } from './layouts/RouteLoading';
  * A tela inicial é carregada imediatamente; as demais sob demanda (code splitting).
  * Todas são pré-cacheadas pelo Service Worker, então continuam disponíveis offline.
  */
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(
+  [
   {
     element: <AppLayout />,
     hydrateFallbackElement: <RouteLoading />,
@@ -37,4 +38,7 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-]);
+  ],
+  // No GitHub Pages o app fica numa subpasta (ex.: /quanto-vou-gastar/).
+  { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' },
+);
