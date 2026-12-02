@@ -1,0 +1,170 @@
+@import '@fontsource-variable/manrope';
+@import 'tailwindcss';
+
+/* Tema escuro por atributo no <html> (definido em theme.ts / index.html). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Tokens do design "Quanto Vou Gastar? — mobile".
+ * - Tokens semânticos (bg, surface, ink, accent...) para os componentes novos.
+ * - As escalas slate/brand/white do Tailwind são remapeadas para os mesmos tokens,
+ *   assim todo o app herda a paleta nova e o tema escuro sem reescrever cada classe.
+ */
+@theme {
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-bg: #f5f7f6;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef3f1;
+  --color-line: #e1e8e6;
+  --color-ink: #0e1b1a;
+  --color-ink-2: #4e5f5c;
+  --color-ink-3: #7f8d8a;
+  --color-accent: #0f766e;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e2f3ef;
+  --color-accent-text: #0b5f58;
+  --color-orange: #e8900c;
+  --color-orange-soft: #fcefd9;
+  --color-danger: #c2382f;
+  --color-danger-soft: #fbeae8;
+  --color-hero: #0e5a54;
+  --color-on-hero: #ffffff;
+  --color-shadow: rgba(12, 34, 31, 0.14);
+
+  /* Escalas existentes → tokens */
+  --color-white: var(--color-surface);
+  --color-slate-50: var(--color-bg);
+  --color-slate-100: var(--color-surface-2);
+  --color-slate-200: var(--color-line);
+  --color-slate-300: #cbd6d3;
+  --color-slate-400: #a3b0ad;
+  --color-slate-500: var(--color-ink-3);
+  --color-slate-600: var(--color-ink-2);
+  --color-slate-700: #34443f;
+  --color-slate-800: #1c2b29;
+  --color-slate-900: var(--color-ink);
+  --color-brand-50: var(--color-accent-soft);
+  --color-brand-100: var(--color-accent-soft);
+  --color-brand-200: #b9e3da;
+  --color-brand-500: #14a394;
+  --color-brand-600: var(--color-accent);
+  --color-brand-700: var(--color-accent);
+  --color-brand-800: var(--color-accent-text);
+  --color-brand-900: var(--color-accent-text);
+  --color-accent-400: #f2a33a;
+  --color-accent-500: var(--color-orange);
+
+  --radius-sheet: 26px;
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-slide-up: slide-up 220ms ease-out;
+  --animate-toast: toast 2200ms ease-in-out both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toast {
+    0% { opacity: 0; transform: translateY(-12px); }
+    10%, 85% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-12px); }
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0a1211;
+  --color-surface: #121c1b;
+  --color-surface-2: #1b2726;
+  --color-line: #24322f;
+  --color-ink: #e6efec;
+  --color-ink-2: #a2b2ae;
+  --color-ink-3: #6f807c;
+  --color-accent: #2bb3a3;
+  --color-accent-ink: #03201c;
+  --color-accent-soft: #12352f;
+  --color-accent-text: #62d3c4;
+  --color-orange: #f2a33a;
+  --color-orange-soft: #38290f;
+  --color-danger: #f07167;
+  --color-danger-soft: #3a1a18;
+  --color-hero: #0e4a44;
+  --color-shadow: rgba(0, 0, 0, 0.5);
+
+  --color-slate-300: #34443f;
+  --color-slate-400: #55665f;
+  --color-slate-700: #c3d0cc;
+  --color-slate-800: #d6e1dd;
+  --color-brand-200: #1d4a42;
+  --color-brand-500: #2bb3a3;
+
+  /* Cores de aviso/erro em versões escuras */
+  --color-amber-50: #38290f;
+  --color-amber-100: #4a3613;
+  --color-amber-200: #5c4417;
+  --color-amber-700: #f2c27a;
+  --color-amber-800: #f5cf94;
+  --color-amber-900: #f8dcae;
+  --color-red-50: #3a1a18;
+  --color-red-100: #4a201d;
+  --color-red-200: #5c2824;
+  --color-red-600: #f07167;
+  --color-red-700: #f58a81;
+  --color-red-800: #f8a59e;
+  --color-red-900: #fbc0bb;
+  --color-emerald-50: #12352f;
+  --color-emerald-700: #62d3c4;
+  --color-sky-50: #10283a;
+  --color-sky-800: #9ccdf0;
+  --color-sky-900: #b9dcf5;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg text-ink antialiased;
+    font-feature-settings: 'tnum' 1;
+  }
+  /* Toques respondem na hora (sem atraso de duplo toque) e botões não selecionam texto. */
+  button, a, [role="button"], label {
+    touch-action: manipulation;
+  }
+  button, [role="tab"], nav a {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Feedback tátil visual: botões "afundam" levemente ao toque, como em apps nativos. */
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  .gm-style button:active {
+    transform: none;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  input::placeholder {
+    color: var(--color-ink-3);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

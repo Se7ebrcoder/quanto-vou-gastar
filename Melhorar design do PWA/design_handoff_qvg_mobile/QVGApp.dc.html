@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+[data-qvg]{--bg:#F5F7F6;--surface:#FFFFFF;--surface2:#EEF3F1;--line:#E1E8E6;--ink:#0E1B1A;--ink2:#4E5F5C;--ink3:#7F8D8A;--accent:#0F766E;--accent-ink:#FFFFFF;--accent-soft:#E2F3EF;--accent-text:#0B5F58;--orange:#E8900C;--orange-soft:#FCEFD9;--land:#E9EFE4;--land2:#DCE8D5;--sea:#C4E2EA;--road:#FFFFFF;--danger:#C2382F;--danger-soft:#FBEAE8;--shadow:rgba(12,34,31,.14);--hero:#0E5A54}
+[data-qvg][data-theme="dark"]{--bg:#0A1211;--surface:#121C1B;--surface2:#1B2726;--line:#24322F;--ink:#E6EFEC;--ink2:#A2B2AE;--ink3:#6F807C;--accent:#2BB3A3;--accent-ink:#03201C;--accent-soft:#12352F;--accent-text:#62D3C4;--orange:#F2A33A;--orange-soft:#38290F;--land:#141F1D;--land2:#182724;--sea:#0C2830;--road:#233330;--danger:#F07167;--danger-soft:#3A1A18;--shadow:rgba(0,0,0,.5);--hero:#0E4A44}
+[data-qvg] button,[data-qvg] input{font:inherit;color:inherit}
+[data-qvg] *::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div data-qvg="1" data-theme="{{ theme }}" style="width:406px;height:860px;border-radius:56px;background:#0b0b0c;padding:8px;box-sizing:border-box;box-shadow:0 30px 60px rgba(0,0,0,.18)">
+<div style="position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-feature-settings:'tnum' 1">
+
+<div style="position:absolute;top:0;left:0;right:0;height:47px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 36px;font-weight:700;font-size:15px;color:var(--ink);pointer-events:none">
+<span>9:41</span>
+<div style="position:absolute;left:50%;top:11px;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000"></div>
+<div style="display:flex;gap:6px;align-items:center"><div style="display:flex;gap:2px;align-items:flex-end"><div style="width:3px;height:5px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:7px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:9px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:11px;background:currentColor;border-radius:1px"></div></div><div style="width:24px;height:11px;border:1.5px solid currentColor;border-radius:4px;padding:1px;box-sizing:border-box;opacity:.9"><div style="width:70%;height:100%;background:currentColor;border-radius:1px"></div></div></div>
+</div>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0">
+<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+<rect x="-200" y="-200" width="800" height="1244" fill="var(--land)"></rect>
+<ellipse cx="90" cy="300" rx="80" ry="40" fill="var(--land2)"></ellipse><ellipse cx="160" cy="520" rx="100" ry="50" fill="var(--land2)"></ellipse><ellipse cx="50" cy="660" rx="60" ry="90" fill="var(--land2)"></ellipse><ellipse cx="190" cy="110" rx="90" ry="40" fill="var(--land2)"></ellipse>
+<path d="M305 -200 L305 120 C300 160 312 190 300 215 C290 240 302 270 298 300 C294 330 306 360 300 392 C296 420 312 460 306 500 C300 560 318 620 312 700 L312 1044 L700 1044 L700 -200Z" fill="var(--sea)"></path>
+<g fill="none" stroke="var(--road)" stroke-linecap="round"><path d="M-50 410 C60 380 150 430 230 398 S280 396 300 394" stroke-width="3"></path><path d="M40 -50 C80 100 120 200 240 222" stroke-width="3"></path><path d="M120 900 C140 700 200 560 276 336" stroke-width="3"></path><path d="M-50 560 L160 520 L304 500" stroke-width="2"></path><path d="M-20 230 C60 250 100 300 200 330" stroke-width="1.5"></path><path d="M60 760 C120 700 200 690 310 650" stroke-width="1.5"></path></g>
+<path d="M292 392 C288 372 276 356 276 336 S266 300 266 280 S256 240 252 222" fill="none" stroke="var(--surface)" stroke-width="11" stroke-linecap="round"></path>
+<path d="M292 392 C288 372 276 356 276 336 S266 300 266 280 S256 240 252 222" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"></path>
+<g font-family="Manrope,sans-serif" fill="var(--ink2)" font-size="11" font-weight="600"><text x="272" y="160" font-size="13" font-weight="800" fill="var(--ink)">Natal</text><text x="236" y="240" text-anchor="end">Parnamirim</text><text x="282" y="414" text-anchor="end" font-size="12" font-weight="800" fill="var(--ink)">João Pessoa</text><text x="90" y="446" font-weight="700">Campina Grande</text><text x="200" y="344">Guarabira</text><text x="316" y="282">Pipa</text><text x="80" y="580">Queimadas</text></g>
+<g transform="translate(252 222)"><path d="M0 0 C-4 -8 -14 -14 -14 -24 A14 14 0 1 1 14 -24 C14 -14 4 -8 0 0Z" fill="var(--orange)" stroke="#fff" stroke-width="2"></path><text x="0" y="-20" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" font-weight="800" fill="#fff">B</text></g>
+<g transform="translate(292 392)"><path d="M0 0 C-4 -8 -14 -14 -14 -24 A14 14 0 1 1 14 -24 C14 -14 4 -8 0 0Z" fill="var(--accent)" stroke="#fff" stroke-width="2"></path><text x="0" y="-20" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" font-weight="800" fill="#fff">A</text></g>
+</svg>
+
+<div style="position:absolute;top:55px;left:12px;right:12px;background:var(--surface);border-radius:20px;box-shadow:0 6px 24px var(--shadow);display:flex;align-items:center;padding:4px 8px 4px 14px;gap:10px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0"><div style="width:10px;height:10px;border-radius:50%;border:3px solid var(--accent);box-sizing:border-box"></div><div style="width:2px;height:28px;background-image:linear-gradient(var(--ink3) 50%,transparent 50%);background-size:2px 5px"></div><div style="width:10px;height:10px;border-radius:3px;background:var(--orange)"></div></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<div style="height:48px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line)"><span style="font-size:11px;color:var(--ink3);font-weight:600">Origem</span><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ originName }}</span></div>
+<div style="height:48px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:11px;color:var(--ink3);font-weight:600">Destino</span><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ destName }}</span></div>
+</div>
+<button onClick="{{ swap }}" aria-label="Inverter" style="width:44px;height:44px;border-radius:14px;border:0;background:var(--surface2);display:grid;place-items:center;cursor:pointer;color:var(--ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg></button>
+</div>
+<div style="position:absolute;top:170px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px">
+<button style="height:32px;padding:0 12px;border-radius:16px;border:0;background:var(--surface);box-shadow:0 2px 10px var(--shadow);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>Marcar origem</button>
+<button style="height:32px;padding:0 12px;border-radius:16px;border:0;background:var(--surface);box-shadow:0 2px 10px var(--shadow);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer"><span style="width:8px;height:8px;border-radius:2px;background:var(--orange)"></span>Marcar destino</button>
+</div>
+<sc-if value="{{ showFab }}" hint-placeholder-val="{{ true }}"><button aria-label="Minha localização" style="position:absolute;right:14px;bottom:{{ fabBottom }}px;width:48px;height:48px;border-radius:24px;border:0;background:var(--surface);box-shadow:0 4px 14px var(--shadow);display:grid;place-items:center;color:var(--accent);transition:bottom .35s cubic-bezier(.2,.8,.2,1);cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button></sc-if>
+
+<div style="position:absolute;left:0;right:0;bottom:84px;height:{{ sheetH }}px;background:var(--surface);border-radius:26px 26px 0 0;box-shadow:0 -8px 30px var(--shadow);display:flex;flex-direction:column;transition:height .35s cubic-bezier(.2,.8,.2,1);z-index:5">
+<div onClick="{{ cycleSheet }}" style="padding:10px 0 8px;display:flex;justify-content:center;cursor:grab;flex:none"><div style="width:40px;height:5px;border-radius:3px;background:var(--line)"></div></div>
+<div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overflow-x:hidden;padding:2px 16px 18px;display:flex;flex-direction:column;gap:20px">
+
+<sc-if value="{{ isB }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:20px;font-weight:800;letter-spacing:-.01em">{{ stepName }}</span><span style="font-size:13px;font-weight:600;color:var(--ink3);white-space:nowrap">Passo {{ stepNum }} de 4</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><sc-for list="{{ stepBars }}" as="b" hint-placeholder-count="4"><div style="height:4px;border-radius:2px;background:{{ b.bg }};transition:background .3s"></div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isC }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="font-size:13px;font-weight:600;color:var(--ink3)">Custo estimado · {{ tripLabel }}</span>
+<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1">{{ totalTxt }}</span><span style="font-size:14px;font-weight:700;color:var(--accent-text)">{{ perPersonShort }}</span></div>
+<span style="font-size:13px;color:var(--ink2)">{{ totalKmTxt }} · {{ litersTxt }} · {{ timeTxt }}</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ cChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.on }}" style="height:36px;padding:0 12px;border-radius:18px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:13px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .2s">{{ c.label }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showRoutes }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{ showTripTitle }}" hint-placeholder-val="{{ true }}"><span style="font-size:17px;font-weight:800">Rotas</span></sc-if>
+<div style="display:flex;gap:4px;padding:4px;background:var(--surface2);border-radius:14px"><sc-for list="{{ tripOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.on }}" style="flex:1;border:0;padding:10px 4px;border-radius:10px;font-size:13px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }};cursor:pointer;transition:all .2s">{{ o.label }}</button></sc-for></div>
+<sc-if value="{{ showIda }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ink3)">IDA</span>
+<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px"><sc-for list="{{ idaRoutes }}" as="r" hint-placeholder-count="1">
+<button onClick="{{ r.on }}" style="flex:none;min-width:156px;text-align:left;padding:12px 14px;border-radius:16px;border:1.5px solid {{ r.bd }};background:{{ r.bg }};display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:all .2s">
+<span style="font-size:18px;font-weight:800;letter-spacing:-.01em">{{ r.km }}</span><span style="font-size:13px;color:var(--ink2);font-weight:600">{{ r.t }}</span><span style="font-size:12px;color:var(--ink3)">{{ r.via }}</span>
+<sc-if value="{{ r.rec }}" hint-placeholder-val="{{ false }}"><span style="margin-top:4px;align-self:flex-start;font-size:11px;font-weight:800;color:var(--accent-text);background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:2px 7px">Recomendada</span></sc-if>
+</button></sc-for></div></div>
+</sc-if>
+<sc-if value="{{ showVolta }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ink3)">VOLTA · 2 ROTAS</span>
+<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px"><sc-for list="{{ voltaRoutes }}" as="r" hint-placeholder-count="2">
+<button onClick="{{ r.on }}" style="flex:none;min-width:156px;text-align:left;padding:12px 14px;border-radius:16px;border:1.5px solid {{ r.bd }};background:{{ r.bg }};display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:all .2s">
+<span style="font-size:18px;font-weight:800;letter-spacing:-.01em">{{ r.km }}</span><span style="font-size:13px;color:var(--ink2);font-weight:600">{{ r.t }}</span><span style="font-size:12px;color:var(--ink3)">{{ r.via }}</span>
+<sc-if value="{{ r.rec }}" hint-placeholder-val="{{ false }}"><span style="margin-top:4px;align-self:flex-start;font-size:11px;font-weight:800;color:var(--accent-text);background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:2px 7px">Recomendada</span></sc-if>
+</button></sc-for></div></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showVehicle }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{ showSecTitles }}" hint-placeholder-val="{{ true }}"><span style="font-size:17px;font-weight:800">Veículo e combustível</span></sc-if>
+<button style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);text-align:left;cursor:pointer">
+<div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2v-4l-2.5-5h-13L3 13v4h2"></path><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle><path d="M9 17h6"></path></svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">Meu carro</span><span style="font-size:13px;color:var(--ink2)">Onix 1.4 · Gasolina comum</span></div>
+<span style="font-size:13px;font-weight:700;color:var(--accent-text)">Trocar</span>
+</button>
+<span style="font-size:13px;font-weight:700;color:var(--ink2)">Consumo usado no cálculo</span>
+<div style="display:flex;gap:4px;padding:4px;background:var(--surface2);border-radius:14px"><sc-for list="{{ consumoOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.on }}" style="flex:1;border:0;padding:10px 2px;border-radius:10px;font-size:12.5px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }};cursor:pointer;transition:all .2s">{{ o.label }}</button></sc-for></div>
+<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text);font-size:13.5px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"></path><path d="m12 14 4-4"></path></svg><span>Usando <b>9 km/l</b> ({{ consumoLower }})</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showPrice }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;font-weight:700;color:var(--ink2)">Preço do litro · Gasolina comum</span>
+<label style="display:flex;align-items:center;gap:8px;height:54px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)"><span style="color:var(--ink3);font-weight:700">R$</span><input value="{{ price }}" onChange="{{ onPrice }}" inputmode="decimal" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:20px;font-weight:800"></input><span style="color:var(--ink3);font-weight:600">/litro</span></label>
+<span style="font-size:12px;color:var(--ink3)">Informado por você em 02/12/2026. Fica salvo para as próximas simulações.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ showPeople }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{ showSecTitles }}" hint-placeholder-val="{{ true }}"><span style="font-size:17px;font-weight:800">Passageiros e despesas</span></sc-if>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">Passageiros</span><span style="font-size:12.5px;color:var(--ink3)">Além do motorista</span></div>
+<div style="display:flex;align-items:center;background:var(--surface2);border-radius:14px;padding:3px">
+<button onClick="{{ paxMinus }}" aria-label="Menos" style="width:44px;height:44px;border:0;border-radius:11px;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink2)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span style="width:28px;text-align:center;font-size:18px;font-weight:800">{{ pax }}</span>
+<button onClick="{{ paxPlus }}" aria-label="Mais" style="width:44px;height:44px;border:0;border-radius:11px;background:var(--surface);box-shadow:0 1px 3px var(--shadow);display:grid;place-items:center;cursor:pointer;color:var(--accent-text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div></div>
+<button onClick="{{ toggleDriver }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:transparent;padding:0;text-align:left;cursor:pointer">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">Incluir motorista na divisão</span><span style="font-size:12.5px;color:var(--ink3)">Dividir entre {{ peopleTxt }}</span></div>
+<div style="width:52px;height:32px;border-radius:16px;background:{{ toggleBg }};padding:3px;box-sizing:border-box;flex:none;transition:background .2s"><div style="width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX({{ knobX }}px);transition:transform .2s"></div></div>
+</button>
+<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden">
+<button onClick="{{ toggleDesp }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:14px;border:0;background:transparent;cursor:pointer;text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M14.5 8.5h-3.5a1.75 1.75 0 0 0 0 3.5h2a1.75 1.75 0 0 1 0 3.5H9.5M12 7v1.5M12 15.5V17"></path></svg><span style="flex:1;font-size:15px;font-weight:700">Despesas adicionais</span><span style="font-size:13px;color:var(--ink3);font-weight:600">{{ tollShort }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink3)" stroke-width="2.2" stroke-linecap="round" style="transform:rotate({{ despRot }}deg);transition:transform .2s"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ desp }}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12.5px;color:var(--ink3);font-weight:600">Pedágios, estacionamento e outros</span><label style="display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:12px;background:var(--surface2)"><span style="color:var(--ink3);font-weight:700">R$</span><input value="{{ toll }}" onChange="{{ onToll }}" inputmode="decimal" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;font-weight:700"></input></label></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showResult }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{ showHero }}" hint-placeholder-val="{{ true }}">
+<div style="background:var(--hero);color:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden">
+<span style="font-size:13.5px;font-weight:600;opacity:.85">Sua viagem vai custar aproximadamente</span>
+<span style="font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1">{{ totalTxt }}</span>
+<span style="font-size:13.5px;opacity:.85">{{ tripLabel }} · {{ totalKmTxt }} · {{ litersTxt }}</span>
+<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)"><span style="font-size:13.5px;opacity:.85;white-space:nowrap">Por pessoa · {{ peopleTxt }}</span><span style="font-size:17px;font-weight:800">{{ perTxt }}</span></div>
+</div>
+</sc-if>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ stats }}" as="st" hint-placeholder-count="6"><div style="padding:12px 14px;border-radius:16px;background:var(--surface2);display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--ink3);font-weight:600">{{ st.label }}</span><span style="font-size:17px;font-weight:800">{{ st.value }}</span><span style="font-size:11.5px;color:var(--ink3)">{{ st.sub }}</span></div></sc-for></div>
+<div style="border:1px solid var(--line);border-radius:16px;padding:6px 14px">
+<span style="display:block;font-size:14px;font-weight:800;padding:8px 0">Custo por trecho</span>
+<sc-for list="{{ legs }}" as="l" hint-placeholder-count="2"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:700">{{ l.name }}</span><span style="font-size:12.5px;color:var(--ink3)">{{ l.meta }}</span></div><span style="font-size:15px;font-weight:700">{{ l.cost }}</span></div></sc-for>
+<div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)"><span style="font-size:14.5px;font-weight:800">Total</span><span style="font-size:15px;font-weight:800;color:var(--accent-text)">{{ totalTxt }}</span></div>
+</div>
+<span style="font-size:12px;color:var(--ink3);line-height:1.5">Valores estimados. O consumo real varia com trânsito, carga, relevo, velocidade e manutenção do veículo.</span>
+<sc-if value="{{ showResultActions }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<button onClick="{{ save }}" style="grid-column:1/-1;height:52px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-size:15.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v5h7V3M8 21v-7h8v7"></path></svg>Salvar viagem</button>
+<button onClick="{{ edit }}" style="height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;cursor:pointer">Editar viagem</button>
+<button onClick="{{ goComb }}" style="height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;cursor:pointer">Comparar combustíveis</button>
+<button onClick="{{ goPost }}" style="grid-column:1/-1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h5"></path></svg>Postos no caminho</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ footerA }}" hint-placeholder-val="{{ true }}">
+<div style="padding:10px 16px 12px;border-top:1px solid var(--line);flex:none"><button onClick="{{ calculate }}" style="width:100%;height:54px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 20px"><span>Calcular viagem</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
+</sc-if>
+<sc-if value="{{ footerB }}" hint-placeholder-val="{{ false }}">
+<div style="padding:10px 16px 12px;border-top:1px solid var(--line);flex:none;display:flex;gap:8px">
+<sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button onClick="{{ back }}" style="width:96px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:700;cursor:pointer">Voltar</button></sc-if>
+<button onClick="{{ next }}" style="flex:1;height:54px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800;cursor:pointer">{{ nextLabel }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ footerC }}" hint-placeholder-val="{{ false }}">
+<div style="padding:10px 16px 12px;border-top:1px solid var(--line);flex:none;display:flex;gap:8px">
+<button onClick="{{ goPost }}" aria-label="Postos no caminho" style="width:54px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h5"></path></svg></button>
+<button onClick="{{ goComb }}" aria-label="Comparar combustíveis" style="width:54px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"></path></svg></button>
+<button onClick="{{ save }}" style="flex:1;height:54px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800;cursor:pointer">Salvar viagem</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isVeic }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:0;left:0;right:0;bottom:84px;overflow-y:auto;scrollbar-width:none;padding:62px 18px 24px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:30px;font-weight:800;letter-spacing:-.02em">Meus Veículos</span><span style="font-size:14px;color:var(--ink2);text-wrap:pretty">Cadastre o consumo de cada veículo para estimativas mais precisas.</span></div><button aria-label="Adicionar" style="width:48px;height:48px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<div style="background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:12px;align-items:center"><div style="width:52px;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2v-4l-2.5-5h-13L3 13v4h2"></path><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle><path d="M9 17h6"></path></svg></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:17px;font-weight:800">Meu carro</span><span style="font-size:11px;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:8px;padding:3px 8px">PADRÃO</span></div><span style="font-size:13.5px;color:var(--ink2)">Carro · Chevrolet · Onix 1.4</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ink3)">GASOLINA COMUM</span>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div style="background:var(--surface2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:12px;color:var(--ink3);font-weight:600">Cidade</span><span style="font-size:16px;font-weight:800">9 km/l</span></div><div style="background:var(--surface2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:12px;color:var(--ink3);font-weight:600">Estrada</span><span style="font-size:16px;font-weight:800">9 km/l</span></div><div style="background:var(--surface2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:12px;color:var(--ink3);font-weight:600">Média</span><span style="font-size:16px;font-weight:800">9 km/l</span></div></div></div>
+<div style="display:flex;gap:8px"><button style="flex:1;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Editar</button><button style="flex:1;height:46px;border-radius:14px;border:0;background:var(--danger-soft);color:var(--danger);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Excluir</button></div>
+</div>
+<button style="height:64px;border-radius:22px;border:1.5px dashed var(--line);background:transparent;color:var(--ink2);font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Adicionar outro veículo</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isViag }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:0;left:0;right:0;bottom:84px;overflow-y:auto;scrollbar-width:none;padding:62px 18px 24px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:30px;font-weight:800;letter-spacing:-.02em">Minhas Viagens</span><span style="font-size:14px;color:var(--ink2)">Simulações salvas neste dispositivo.</span></div>
+<div style="background:var(--hero);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;opacity:.85;font-weight:600">Total estimado · {{ tripCount }}</span><span style="font-size:34px;font-weight:800;letter-spacing:-.02em">{{ histTotal }}</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)"><div style="display:flex;flex-direction:column"><span style="font-size:12px;opacity:.8">Média por viagem</span><span style="font-size:16px;font-weight:800">{{ histAvg }}</span></div><div style="display:flex;flex-direction:column"><span style="font-size:12px;opacity:.8">Combustível por km</span><span style="font-size:16px;font-weight:800">{{ histKm }}</span></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ trips }}" as="t" hint-placeholder-count="1">
+<button onClick="{{ goHome }}" style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);text-align:left;cursor:pointer">
+<div style="display:flex;flex-direction:column;align-items:center;gap:2px;align-self:stretch;padding:5px 0"><div style="width:9px;height:9px;border-radius:50%;border:2.5px solid var(--accent);box-sizing:border-box"></div><div style="flex:1;width:2px;background:var(--line)"></div><div style="width:9px;height:9px;border-radius:2px;background:var(--orange)"></div></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.from }}</span><span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.to }}</span><span style="font-size:12px;color:var(--ink3)">{{ t.meta }}</span></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-size:16px;font-weight:800">{{ t.cost }}</span><span style="font-size:12px;color:var(--ink3)">{{ t.km }}</span></div>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isComb }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:0;left:0;right:0;bottom:84px;overflow-y:auto;scrollbar-width:none;padding:62px 18px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:30px;font-weight:800;letter-spacing:-.02em">Combustíveis</span><span style="font-size:14px;color:var(--ink2)">Compare custos e mantenha os preços atualizados.</span></div>
+<div style="display:flex;gap:4px;padding:4px;background:var(--surface2);border-radius:14px"><sc-for list="{{ cmpTabs }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.on }}" style="flex:1;border:0;padding:11px 4px;border-radius:10px;font-size:13.5px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};box-shadow:{{ o.sh }};cursor:pointer">{{ o.label }}</button></sc-for></div>
+<sc-if value="{{ isCmp }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--ink3);font-weight:600">Viagem atual · {{ tripLabel }}</span><span style="font-size:15px;font-weight:700">{{ totalKmTxt }} · Meu carro</span><span style="font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ originName }} → {{ destName }}</span></div>
+<sc-if value="{{ showRank }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ rank }}" as="r" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:{{ r.bg }};border:1.5px solid {{ r.bd }}"><div style="width:10px;height:36px;border-radius:5px;background:{{ r.color }}"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:800">{{ r.name }}</span><span style="font-size:12.5px;color:var(--ink2)">{{ r.detail }}</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span style="font-size:17px;font-weight:800">{{ r.cost }}</span><span style="font-size:12px;font-weight:800;color:{{ r.tagFg }}">{{ r.tag }}</span></div></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showRankHint }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 14px;border-radius:14px;background:var(--surface2);font-size:13.5px;color:var(--ink2)">Selecione ao menos dois combustíveis para comparar.</div></sc-if>
+<span style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ink3);margin-top:6px">COMBUSTÍVEIS NA COMPARAÇÃO</span>
+<sc-for list="{{ fuels }}" as="f" hint-placeholder-count="4">
+<div style="border-radius:16px;border:1px solid var(--line);background:var(--surface);overflow:hidden;opacity:{{ f.op }}">
+<button onClick="{{ f.toggle }}" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px;border:0;background:transparent;text-align:left;cursor:pointer"><div style="width:24px;height:24px;border-radius:7px;border:2px solid {{ f.chkBd }};background:{{ f.chkBg }};display:grid;place-items:center;box-sizing:border-box;color:var(--accent-ink)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ f.chkOp }}"><path d="m5 12 5 5 9-10"></path></svg></div><span style="width:10px;height:10px;border-radius:50%;background:{{ f.color }}"></span><span style="flex:1;font-size:15px;font-weight:700">{{ f.name }}</span><span style="font-size:12.5px;color:var(--ink3)">{{ f.note }}</span></button>
+<sc-if value="{{ f.sel }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px"><div style="background:var(--surface2);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column"><span style="font-size:11.5px;color:var(--ink3);font-weight:600">Consumo</span><span style="font-size:15px;font-weight:800">{{ f.kml }}</span></div><div style="background:var(--surface2);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column"><span style="font-size:11.5px;color:var(--ink3);font-weight:600">Preço</span><span style="font-size:15px;font-weight:800">{{ f.price }}</span></div></div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ isPrices }}" hint-placeholder-val="{{ false }}">
+<div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:2px 14px">
+<sc-for list="{{ priceList }}" as="f" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;padding:14px 0;border-top:{{ f.bt }}"><span style="width:10px;height:10px;border-radius:50%;background:{{ f.color }}"></span><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:700">{{ f.name }}</span><span style="font-size:12px;color:var(--ink3)">{{ f.upd }}</span></div><span style="font-size:16px;font-weight:800;padding:8px 12px;border-radius:10px;background:var(--surface2)">{{ f.price }}</span></div></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPost }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:0;left:0;right:0;bottom:84px;overflow-y:auto;scrollbar-width:none;padding:62px 18px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:30px;font-weight:800;letter-spacing:-.02em">Postos no caminho</span><span style="font-size:14px;color:var(--ink2)">Postos próximos ao seu trajeto, com dados do Google Maps.</span></div>
+<div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px"><sc-for list="{{ whereOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.on }}" style="flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};font-size:13.5px;font-weight:700;cursor:pointer">{{ o.label }}</button></sc-for></div>
+<div style="position:relative;height:200px;border-radius:20px;overflow:hidden;border:1px solid var(--line)">
+<svg viewBox="140 190 300 190" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+<rect x="-200" y="-200" width="800" height="1244" fill="var(--land)"></rect><ellipse cx="200" cy="330" rx="80" ry="30" fill="var(--land2)"></ellipse>
+<path d="M305 -200 L305 120 C300 160 312 190 300 215 C290 240 302 270 298 300 C294 330 306 360 300 392 C296 420 312 460 306 500 L312 1044 L700 1044 L700 -200Z" fill="var(--sea)"></path>
+<path d="M-50 410 C60 380 150 430 230 398 S280 396 300 394" stroke="var(--road)" stroke-width="2" fill="none"></path>
+<path d="M292 392 C288 372 276 356 276 336 S266 300 266 280 S256 240 252 222" fill="none" stroke="var(--surface)" stroke-width="7" stroke-linecap="round"></path><path d="M292 392 C288 372 276 356 276 336 S266 300 266 280 S256 240 252 222" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"></path>
+<g fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5"><circle cx="266" cy="282" r="7"></circle><circle cx="276" cy="334" r="7"></circle><circle cx="283" cy="366" r="7"></circle><circle cx="259" cy="250" r="7"></circle></g>
+<g fill="var(--surface)"><rect x="263.5" y="279" width="5" height="6" rx="1"></rect><rect x="273.5" y="331" width="5" height="6" rx="1"></rect><rect x="280.5" y="363" width="5" height="6" rx="1"></rect><rect x="256.5" y="247" width="5" height="6" rx="1"></rect></g>
+<circle cx="252" cy="222" r="6" fill="var(--orange)" stroke="#fff" stroke-width="2"></circle><circle cx="292" cy="392" r="6" fill="var(--accent)" stroke="#fff" stroke-width="2"></circle>
+</svg>
+<div style="position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:10px;background:var(--surface);font-size:12px;font-weight:700;box-shadow:0 2px 8px var(--shadow)">8 postos no trajeto</div>
+</div>
+<div style="display:flex;gap:6px"><sc-for list="{{ fuelOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.on }}" style="flex:1;height:34px;border-radius:10px;border:0;background:{{ o.bg }};color:{{ o.fg }};font-size:13px;font-weight:700;cursor:pointer">{{ o.label }}</button></sc-for></div>
+<sc-for list="{{ postos }}" as="p" hint-placeholder-count="4">
+<div style="background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px;align-items:flex-start"><div style="width:40px;height:40px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;flex:none;color:var(--ink2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h5"></path></svg></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:800">{{ p.n }}</span><span style="font-size:12.5px;color:var(--ink2);line-height:1.4">{{ p.a }}</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;flex:none"><span style="font-size:14px;font-weight:800">{{ p.d }}</span><span style="font-size:11px;color:var(--ink3)">da rota</span></div></div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);border-radius:8px;padding:3px 8px">Aberto agora</span><span style="font-size:12px;font-weight:700;color:var(--ink2);background:var(--surface2);border-radius:8px;padding:3px 8px">★ {{ p.r }} ({{ p.rc }})</span><span style="font-size:12px;color:var(--ink3)">Preço não informado</span></div>
+<div style="display:flex;gap:8px"><button style="flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:700;cursor:pointer">Informar preço</button><button style="flex:1;height:44px;border-radius:12px;border:0;background:var(--accent-soft);color:var(--accent-text);font-size:13.5px;font-weight:700;cursor:pointer">Abrir no Maps</button></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:13.5px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px var(--shadow)">Viagem salva em Minhas Viagens</div>
+</sc-if>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px 22px;box-sizing:border-box;z-index:20">
+<button onClick="{{ goHome }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ tabFg.home }}"><div style="width:54px;height:30px;border-radius:15px;background:{{ tabBg.home }};display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg></div><span style="font-size:11px;font-weight:700">Início</span></button>
+<button onClick="{{ goVeic }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ tabFg.veic }}"><div style="width:54px;height:30px;border-radius:15px;background:{{ tabBg.veic }};display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2v-4l-2.5-5h-13L3 13v4h2"></path><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle><path d="M9 17h6"></path></svg></div><span style="font-size:11px;font-weight:700">Veículos</span></button>
+<button onClick="{{ goViag }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ tabFg.viag }}"><div style="width:54px;height:30px;border-radius:15px;background:{{ tabBg.viag }};display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h8M4 18h6"></path><circle cx="17" cy="16" r="4"></circle><path d="M17 14.5V16l1 1"></path></svg></div><span style="font-size:11px;font-weight:700">Viagens</span></button>
+<button onClick="{{ goComb }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ tabFg.comb }}"><div style="width:54px;height:30px;border-radius:15px;background:{{ tabBg.comb }};display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"></path></svg></div><span style="font-size:11px;font-weight:700">Combustíveis</span></button>
+<button onClick="{{ goPost }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:{{ tabFg.post }}"><div style="width:54px;height:30px;border-radius:15px;background:{{ tabBg.post }};display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h5"></path></svg></div><span style="font-size:11px;font-weight:700">Postos</span></button>
+</div>
+<div style="position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:30;opacity:.85"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:406,&quot;height&quot;:860},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],&quot;default&quot;:&quot;b&quot;,&quot;tsType&quot;:&quot;'a'|'b'|'c'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'dark'&quot;},&quot;initialTab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;veic&quot;,&quot;viag&quot;,&quot;comb&quot;,&quot;post&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialStep&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;0&quot;,&quot;1&quot;,&quot;2&quot;,&quot;3&quot;],&quot;default&quot;:&quot;0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialSheet&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;peek&quot;,&quot;half&quot;,&quot;full&quot;],&quot;default&quot;:&quot;half&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const num = (n, d) => n.toFixed(d).replace('.', ',');
+const BRL = n => 'R$ ' + num(n, 2).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const mins = m => `${Math.floor(m / 60)} h ${m % 60} min`;
+const parse = s => parseFloat(String(s).replace(',', '.')) || 0;
+const IDA = [{ km: 158.6, m: 129, via: 'BR-101', rec: true }];
+const VOLTA = [{ km: 157.1, m: 130, via: 'BR-101', rec: true }, { km: 162.1, m: 129, via: 'RN-316 e BR-101' }];
+const ORIG = 'Rua Aldizio Pereira Urtiga', DEST = 'Granja Família Sagrada';
+const FUELS = [
+  { k: 'gc', name: 'Gasolina comum', color: '#E8900C', kml: 9, price: 6.2 },
+  { k: 'ga', name: 'Gasolina aditivada', color: '#E4572E', kml: 9, price: 6.49 },
+  { k: 'et', name: 'Etanol', color: '#17A673', kml: 6.3, price: 4.19 },
+  { k: 'di', name: 'Diesel', color: '#5B6472', kml: null, price: 6.05 }
+];
+const POSTOS = [
+  { n: 'Posto JL Combustíveis', a: 'BR-101, KM 59 · Areia Branca, Canguaretama – RN', d: '0,03 km', r: '5,0', rc: '26' },
+  { n: 'Posto KM Combustível', a: 'Sítio Capim Azul · Rio Tinto – PB', d: '0,04 km', r: '4,4', rc: '351' },
+  { n: 'Posto Estrela da BR 101 – Dislub', a: 'BR-101, 59 · Nossa Sra. do Livramento, Santa Rita – PB', d: '0,05 km', r: '4,2', rc: '1.411' },
+  { n: 'Posto Shell', a: 'BR-101, SN · Distrito Industrial, João Pessoa – PB', d: '0,06 km', r: '4,1', rc: '236' }
+];
+const STEPS = ['Rota', 'Veículo e preço', 'Passageiros', 'Resultado'];
+
+class Component extends DCLogic {
+  state = { tab: null, sheet: null, trip: 'iv', ida: 0, volta: 0, consumo: 'estrada', price: '6,20', pax: 0, driver: true, calc: false, step: 0, open: null, desp: false, toll: '0,00', saved: false, savedCount: 0, fuels: { gc: true, ga: false, et: true, di: false }, cmpTab: 'cmp', pWhere: 'trajeto', pFuel: 'todos', swapped: false };
+  componentDidMount() { const n = parseInt(this.props.initialStep, 10); if (n > 0) this.setState({ step: n, sheet: this.props.initialSheet || (n === 3 ? 'full' : 'half') }); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  seg(opts, cur, key) {
+    return opts.map(([v, l]) => { const a = v === cur; return { label: l, on: () => this.setState({ [key]: v }), bg: a ? 'var(--surface)' : 'transparent', fg: a ? 'var(--accent-text)' : 'var(--ink2)', sh: a ? '0 1px 4px var(--shadow)' : 'none' }; });
+  }
+  pills(opts, cur, key) {
+    return opts.map(([v, l]) => { const a = v === cur; return { label: l, on: () => this.setState({ [key]: v }), bg: a ? 'var(--accent)' : 'var(--surface)', fg: a ? 'var(--accent-ink)' : 'var(--ink2)', bd: a ? 'var(--accent)' : 'var(--line)' }; });
+  }
+  routes(list, sel, key) {
+    return list.map((r, i) => { const a = i === sel; return { km: num(r.km, 1) + ' km', t: mins(r.m), via: 'via ' + r.via, rec: !!r.rec, on: () => this.setState({ [key]: i }), bd: a ? 'var(--accent)' : 'var(--line)', bg: a ? 'var(--accent-soft)' : 'var(--surface)' }; });
+  }
+  save = () => { this.setState(s => ({ saved: true, savedCount: s.savedCount + 1 })); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ saved: false }), 2200); };
+  renderVals() {
+    const p = this.props, s = this.state;
+    const v = p.variant || 'b', A = v === 'a', B = v === 'b', C = v === 'c';
+    const tab = s.tab || p.initialTab || 'home';
+    const sheet = s.sheet || p.initialSheet || 'half';
+    const sheetH = { peek: 170, half: 360, full: 690 }[sheet];
+    const price = parse(s.price), toll = parse(s.toll);
+    const kmI = s.trip !== 'v' ? IDA[s.ida].km : 0, kmV = s.trip !== 'i' ? VOLTA[s.volta].km : 0;
+    const mI = s.trip !== 'v' ? IDA[s.ida].m : 0, mV = s.trip !== 'i' ? VOLTA[s.volta].m : 0;
+    const km = kmI + kmV, L = km / 9, fuelCost = L * price, total = fuelCost + toll;
+    const people = Math.max(1, s.pax + (s.driver ? 1 : 0)), per = total / people;
+    const tripLabel = { i: 'Somente ida', v: 'Somente volta', iv: 'Ida e volta' }[s.trip];
+    const consumoName = { cidade: 'Cidade', estrada: 'Estrada', media: 'Média geral', custom: 'Personalizado' }[s.consumo];
+    const peopleTxt = people === 1 ? '1 pessoa' : people + ' pessoas';
+    const go = t => () => this.setState({ tab: t });
+    const tabs = ['home', 'veic', 'viag', 'comb', 'post'];
+    const tabFg = {}, tabBg = {};
+    tabs.forEach(t => { tabFg[t] = t === tab ? 'var(--accent-text)' : 'var(--ink3)'; tabBg[t] = t === tab ? 'var(--accent-soft)' : 'transparent'; });
+    const legs = [];
+    if (kmI) legs.push({ name: 'Ida', meta: `${num(kmI, 1)} km · ${num(kmI / 9, 2)} L`, cost: BRL(kmI / 9 * price) });
+    if (kmV) legs.push({ name: 'Volta', meta: `${num(kmV, 1)} km · ${num(kmV / 9, 2)} L`, cost: BRL(kmV / 9 * price) });
+    if (toll) legs.push({ name: 'Despesas adicionais', meta: 'Pedágios e outros', cost: BRL(toll) });
+    const stats = [
+      { label: 'Distância total', value: num(km, 1) + ' km', sub: tripLabel },
+      { label: 'Combustível', value: num(L, 2) + ' L', sub: BRL(fuelCost) },
+      { label: 'Tempo estimado', value: mins(mI + mV), sub: 'Sem paradas' },
+      { label: 'Valor por pessoa', value: BRL(per), sub: peopleTxt },
+      { label: 'Consumo médio', value: '9 km/l', sub: consumoName + ' · Meu carro' },
+      { label: 'Preço por litro', value: BRL(price), sub: 'Gasolina comum' }
+    ];
+    const open = s.open;
+    const toggleOpen = k => () => this.setState(st => ({ open: st.open === k ? null : k, sheet: 'full' }));
+    const cChips = [['rota', tripLabel], ['veic', 'Onix · ' + consumoName], ['preco', BRL(price) + '/L'], ['pessoas', people === 1 ? 'Só você' : 'Dividir por ' + people]].map(([k, l]) => { const a = open === k; return { label: l, on: toggleOpen(k), bg: a ? 'var(--accent)' : 'var(--surface2)', fg: a ? 'var(--accent-ink)' : 'var(--ink)', bd: a ? 'var(--accent)' : 'var(--surface2)' }; });
+    const showRoutes = (A && !s.calc) || (B && s.step === 0) || (C && open === 'rota');
+    // combustíveis
+    const sel = FUELS.filter(f => s.fuels[f.k] && f.kml);
+    const ranked = sel.map(f => ({ ...f, cost: km / f.kml * f.price })).sort((a, b) => a.cost - b.cost);
+    const rank = ranked.map((f, i) => ({ name: f.name, color: f.color, cost: BRL(f.cost), detail: `${num(f.kml, 1)} km/l · ${BRL(f.price)}/L`, tag: i === 0 ? 'Compensa mais' : '+ ' + BRL(f.cost - ranked[0].cost), tagFg: i === 0 ? 'var(--accent-text)' : 'var(--ink3)', bg: i === 0 ? 'var(--accent-soft)' : 'var(--surface)', bd: i === 0 ? 'var(--accent)' : 'var(--line)' }));
+    const fuels = FUELS.map(f => { const on = !!s.fuels[f.k] && !!f.kml; return { name: f.name, color: f.color, sel: on, op: f.kml ? 1 : .55, note: f.kml ? '' : 'Sem consumo cadastrado', kml: f.kml ? num(f.kml, 1) + ' km/l' : '', price: BRL(f.price) + '/L', chkBg: on ? 'var(--accent)' : 'transparent', chkBd: on ? 'var(--accent)' : 'var(--line)', chkOp: on ? 1 : 0, toggle: () => f.kml && this.setState(st => ({ fuels: { ...st.fuels, [f.k]: !st.fuels[f.k] } })) }; });
+    const priceList = FUELS.map((f, i) => ({ name: f.name, color: f.color, price: BRL(f.price), upd: 'Atualizado em 02/12/2026', bt: i ? '1px solid var(--line)' : '0' }));
+    // viagens
+    const base = { from: ORIG, to: DEST, meta: '02/12/2026, 09:24 · Ida e volta', cost: 'R$ 217,48', km: '315,7 km', v: 217.48, k: 315.7 };
+    const extra = Array.from({ length: s.savedCount }, () => ({ from: s.swapped ? DEST : ORIG, to: s.swapped ? ORIG : DEST, meta: 'Agora · ' + tripLabel, cost: BRL(total), km: num(km, 1) + ' km', v: total, k: km }));
+    const trips = [...extra.reverse(), base];
+    const sumV = trips.reduce((a, t) => a + t.v, 0), sumK = trips.reduce((a, t) => a + t.k, 0);
+    return {
+      theme: p.theme || 'light',
+      isHome: tab === 'home', isVeic: tab === 'veic', isViag: tab === 'viag', isComb: tab === 'comb', isPost: tab === 'post',
+      isB: B, isC: C, tabFg, tabBg,
+      goHome: go('home'), goVeic: go('veic'), goViag: go('viag'), goComb: go('comb'), goPost: go('post'),
+      originName: s.swapped ? DEST : ORIG, destName: s.swapped ? ORIG : DEST,
+      swap: () => this.setState(st => ({ swapped: !st.swapped })),
+      sheetH, fabBottom: 84 + sheetH + 12, showFab: sheet !== 'full',
+      cycleSheet: () => this.setState({ sheet: { peek: 'half', half: 'full', full: 'peek' }[sheet] }),
+      stepName: STEPS[s.step], stepNum: s.step + 1,
+      stepBars: STEPS.map((_, i) => ({ bg: i <= s.step ? 'var(--accent)' : 'var(--line)' })),
+      tripLabel, totalTxt: BRL(total), perTxt: BRL(per), perPersonShort: people > 1 ? BRL(per) + ' por pessoa' : '',
+      totalKmTxt: num(km, 1) + ' km', litersTxt: num(L, 2) + ' L', timeTxt: mins(mI + mV),
+      cChips,
+      showRoutes, showTripTitle: A, showSecTitles: A,
+      showIda: s.trip !== 'v', showVolta: s.trip !== 'i',
+      tripOpts: this.seg([['i', 'Só ida'], ['v', 'Só volta'], ['iv', 'Ida e volta']], s.trip, 'trip'),
+      idaRoutes: this.routes(IDA, s.ida, 'ida'), voltaRoutes: this.routes(VOLTA, s.volta, 'volta'),
+      showVehicle: (A && !s.calc) || (B && s.step === 1) || (C && open === 'veic'),
+      consumoOpts: this.seg([['cidade', 'Cidade'], ['estrada', 'Estrada'], ['media', 'Média'], ['custom', 'Outro']], s.consumo, 'consumo'),
+      consumoLower: consumoName.toLowerCase(),
+      showPrice: (A && !s.calc) || (B && s.step === 1) || (C && open === 'preco'),
+      price: s.price, onPrice: e => this.setState({ price: e.target.value }),
+      showPeople: (A && !s.calc) || (B && s.step === 2) || (C && open === 'pessoas'),
+      pax: s.pax, peopleTxt,
+      paxMinus: () => this.setState(st => ({ pax: Math.max(0, st.pax - 1) })),
+      paxPlus: () => this.setState(st => ({ pax: Math.min(8, st.pax + 1) })),
+      toggleDriver: () => this.setState(st => ({ driver: !st.driver })),
+      toggleBg: s.driver ? 'var(--accent)' : 'var(--line)', knobX: s.driver ? 20 : 0,
+      desp: s.desp, toggleDesp: () => this.setState(st => ({ desp: !st.desp })), despRot: s.desp ? 180 : 0,
+      toll: s.toll, onToll: e => this.setState({ toll: e.target.value }), tollShort: toll ? BRL(toll) : 'Nenhuma',
+      showResult: (A && s.calc) || (B && s.step === 3) || (C && !open),
+      showHero: !C, showResultActions: !C, stats, legs,
+      save: this.save,
+      edit: () => this.setState({ calc: false, step: 0, sheet: 'half' }),
+      footerA: A && !s.calc, footerB: B && s.step < 3, footerC: C,
+      calculate: () => this.setState({ calc: true, sheet: 'full' }),
+      canBack: s.step > 0,
+      back: () => this.setState(st => ({ step: Math.max(0, st.step - 1) })),
+      next: () => this.setState(st => st.step >= 2 ? { step: 3, sheet: 'full' } : { step: st.step + 1 }),
+      nextLabel: s.step === 2 ? 'Calcular viagem' : 'Continuar',
+      cmpTabs: this.seg([['cmp', 'Qual compensa mais?'], ['prices', 'Preços por litro']], s.cmpTab, 'cmpTab'),
+      isCmp: s.cmpTab === 'cmp', isPrices: s.cmpTab === 'prices',
+      showRank: sel.length >= 2, showRankHint: sel.length < 2, rank, fuels, priceList,
+      whereOpts: this.pills([['trajeto', 'No trajeto'], ['origem', 'Na origem'], ['destino', 'No destino'], ['perto', 'Perto de mim']], s.pWhere, 'pWhere'),
+      fuelOpts: this.seg([['todos', 'Todos'], ['gas', 'Gasolina'], ['et', 'Etanol'], ['di', 'Diesel']], s.pFuel, 'pFuel').map(o => ({ ...o, bg: o.bg === 'transparent' ? 'var(--surface2)' : 'var(--ink)', fg: o.bg === 'transparent' ? 'var(--ink2)' : 'var(--bg)' })),
+      postos: POSTOS,
+      trips, tripCount: trips.length === 1 ? '1 viagem' : trips.length + ' viagens',
+      histTotal: BRL(sumV), histAvg: BRL(sumV / trips.length), histKm: BRL(sumV / sumK),
+      saved: s.saved
+    };
+  }
+}
+</script>
+</body>
+</html>

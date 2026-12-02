@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>body{margin:0;background:#eef0ee;font-family:Manrope,system-ui,sans-serif}a{color:#0F766E}a:hover{color:#0B5F58}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:700 15px/1.2 Manrope,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:600 13px/1.3 Manrope,sans-serif;color:#1a1a1a}.dv-odesc{font:400 13px/1.5 Manrope,sans-serif;color:rgba(0,0,0,.6);max-width:820px;margin:0}.dv-opt:target .dv-oid{background:#0F766E;color:#fff}.dv-next{margin:28px 0 0;font:13px/1.5 Manrope,sans-serif;color:rgba(0,0,0,.55)}</style></helmet>
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Direção escolhida: <a class="dv-oid" href="#1b">1b</a> passo a passo</span></div>
+<p class="dv-odesc" style="margin-bottom:28px">Os quatro passos lado a lado, no claro e no escuro. Cada celular continua clicável: dá para seguir o fluxo inteiro a partir de qualquer passo. As outras abas são as de <a class="dv-oid" href="#1d">1d</a>.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="2a"><div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Fluxo completo · claro</div>
+<div style="display:flex;gap:24px"><dc-import name="QVGApp" variant="b" initial-step="0" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="b" initial-step="1" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="b" initial-step="2" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="b" initial-step="3" theme="light" hint-size="406px,860px"></dc-import></div></div>
+<div class="dv-opt" id="2b"><div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Fluxo completo · escuro</div>
+<div style="display:flex;gap:24px"><dc-import name="QVGApp" variant="b" initial-step="0" theme="dark" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="b" initial-step="1" theme="dark" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="b" initial-step="2" theme="dark" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="b" initial-step="3" theme="dark" hint-size="406px,860px"></dc-import></div></div>
+</div>
+<p class="dv-next">Próximos passos: "no passo 4, abrir o painel já em tela cheia" · "trocar veículo por uma lista em vez de botão" · "gerar o código para o PWA"</p>
+</section>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Quanto Vou Gastar? · versão mobile</span></div>
+<p class="dv-odesc" style="margin-bottom:28px">Barra inferior com 5 abas, mapa em tela cheia com painel deslizante por cima (toque na alça para expandir/recolher). Mantive o verde-petróleo e o laranja do app, com tema claro e escuro. Todas as telas são clicáveis. O mapa é um esboço; no app real entra o Google Maps.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="1a"><div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Clássico refinado: tudo numa rolagem, botão Calcular fixo</div>
+<div style="display:flex;gap:24px"><dc-import name="QVGApp" variant="a" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="a" theme="dark" hint-size="406px,860px"></dc-import></div></div>
+<div class="dv-opt" id="1b"><div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Passo a passo: Rota → Veículo → Passageiros → Resultado</div>
+<div style="display:flex;gap:24px"><dc-import name="QVGApp" variant="b" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="b" theme="dark" hint-size="406px,860px"></dc-import></div></div>
+<div class="dv-opt" id="1c"><div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Custo ao vivo: valor sempre visível, ajustes em chips, sem botão Calcular</div>
+<div style="display:flex;gap:24px"><dc-import name="QVGApp" variant="c" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" variant="c" theme="dark" hint-size="406px,860px"></dc-import></div></div>
+<div class="dv-opt" id="1d"><div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>Demais abas (iguais nas três opções)</div>
+<div style="display:flex;gap:24px;flex-wrap:wrap;max-width:1800px"><dc-import name="QVGApp" initial-tab="veic" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" initial-tab="viag" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" initial-tab="comb" theme="light" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" initial-tab="post" theme="light" hint-size="406px,860px"></dc-import></div>
+<div style="display:flex;gap:24px;flex-wrap:wrap;max-width:1800px"><dc-import name="QVGApp" initial-tab="veic" theme="dark" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" initial-tab="viag" theme="dark" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" initial-tab="comb" theme="dark" hint-size="406px,860px"></dc-import><dc-import name="QVGApp" initial-tab="post" theme="dark" hint-size="406px,860px"></dc-import></div></div>
+</div>
+<p class="dv-next">Próximos passos: "seguir com <a class="dv-oid" href="#1c">1c</a> mas com o resultado detalhado de <a class="dv-oid" href="#1a">1a</a>" · "redesenhar o cadastro de veículo" · "tela de busca de endereço"</p>
+</section>
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: { context: ., dockerfile: infrastructure/docker/backend.Dockerfile }
+    env_file: backend/.env
+    environment:
+      CORS_ORIGINS: http://localhost:8080
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      args:
+        VITE_GOOGLE_MAPS_BROWSER_KEY: ${VITE_GOOGLE_MAPS_BROWSER_KEY:-}
+        VITE_GOOGLE_MAPS_MAP_ID: ${VITE_GOOGLE_MAPS_MAP_ID:-DEMO_MAP_ID}
+    ports: ["8080:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+
+  # Opcional — preparado para a futura sincronização em nuvem (não usado pelo MVP).
+  # Suba com: docker compose --profile cloud up
+  postgres:
+    image: postgres:17-alpine
+    profiles: [cloud]
+    environment:
+      POSTGRES_USER: qvg
+      POSTGRES_PASSWORD: qvg
+      POSTGRES_DB: quanto_vou_gastar
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/src/database/migrations:/docker-entrypoint-initdb.d:ro
+    ports: ["5432:5432"]
+
+volumes:
+  pgdata:
