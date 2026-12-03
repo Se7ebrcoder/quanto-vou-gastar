@@ -44,7 +44,9 @@ interface TripMapProps {
 /** Marcador em gota com letra/número (A = origem, B = destino), nas cores do tema. */
 function DropPin({ color, label }: { color: string; label: string }) {
   return (
-    <svg width="30" height="36" viewBox="-15 -34 30 36" aria-hidden>
+    // A moldura (viewBox) cobre o pino inteiro com a borda branca: círculo de raio 14 centrado em y=-24
+    // vai de y=-39 a y=1 (com a borda), e de x=-15 a x=15. Folga extra evita cortes no Safari.
+    <svg width="34" height="42" viewBox="-17 -41 34 42" overflow="visible" style={{ overflow: 'visible', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.3))' }} aria-hidden>
       <path d="M0 0 C-4 -8 -14 -14 -14 -24 A14 14 0 1 1 14 -24 C14 -14 4 -8 0 0Z" fill={color} stroke="#fff" strokeWidth="2" />
       <text x="0" y="-20" textAnchor="middle" fontFamily="Manrope Variable, Manrope, sans-serif" fontSize="12" fontWeight="800" fill="#fff">{label}</text>
     </svg>
@@ -86,7 +88,7 @@ export function TripMap({
     return selected.length > 0 ? [...points, ...selected] : points;
   }, [decoded, origin, destination, stops]);
 
-  const fitKey = [origin?.location.lat, origin?.location.lng, destination?.location.lat, destination?.location.lng, stops.length, decoded.filter((r) => r.selected).map((r) => r.id).join()].join('|');
+  const fitKey = [origin?.location.lat, origin?.location.lng, destination?.location.lat, destination?.location.lng, stops.length, decoded.filter((r) => r.selected).map((r) => r.id).join(), JSON.stringify(fitPadding)].join('|');
 
   if (!isGoogleMapsConfigured) {
     return (

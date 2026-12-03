@@ -20,6 +20,7 @@ import { useTripRoutes } from '@/modules/routes/hooks/useTripRoutes';
 import { MAX_STOPS } from '@/modules/routes/utils/waypoints';
 import { createTripRecord } from '@/modules/trip-history/services/trip-history.service';
 import { useTripHistoryStore } from '@/modules/trip-history/store/trip-history.store';
+import { formatCurrency } from '@/utils/format';
 import { hapticTap } from '@/utils/haptics';
 import { TripSearchCard } from '../components/TripSearchCard';
 import { TripSummary } from '../components/TripSummary';
@@ -43,7 +44,24 @@ interface WizardHistoryState {
 }
 
 /** Assinatura da estimativa para saber se já foi salva no histórico. */
-const estimateSignature = (estimate: TripEstimate) =>
+/**
+ * Margens do enquadramento no celular: a rota fica na faixa de mapa entre o cartão de busca
+ * (em cima) e o painel deslizante (embaixo). Acompanha a altura atual do painel e da tela;
+ * margens maiores que a tela fariam o Google desistir e mostrar o mundo inteiro.
+ */
+function mobileFitPadding(snap: SheetSnap, stopCount: number): google.maps.Padding {
+  const height = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const half = Math.min(360, height * 0.52);
+  // Em tela cheia o mapa quase não aparece: mantém o enquadramento da altura "meio".
+  const sheet = snap === 'peek' ? 170 : half;
+  const bottom = Math.round(sheet + 62 + 16); // painel + barra de abas + folga
+  // Cartão de busca + altura do pino (ele "sobe" a partir do ponto). Os atalhos podem ficar sobre a rota.
+  const card = 118 + stopCount * 48 + 46;
+  const top = Math.max(card, Math.min(card + 90, height - bottom - 160));
+  return { top, bottom, left: 40, right: 40 };
+}
+
+const estimateSignature =(estimate: TripEstimate) =>
   JSON.stringify([estimate.mode, estimate.cost.legs.map((l) => l.segments?.map((s) => s.from + s.to)), estimate.legs.map((l) => l.route.encodedPolyline.length + ':' + l.route.distanceMeters), estimate.consumption.kmPerLiter, estimate.pricePerLiter, estimate.split]);
 
 /** Mensagens que pertencem ao passo "Rota" (as demais são de veículo/preço). */
@@ -304,7 +322,15 @@ export function HomePage() {
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-3">
         <h1 className="text-xl font-extrabold tracking-[-0.01em] text-ink">{STEPS[step]}</h1>
-        <span className="text-[13px] font-semibold whitespace-nowrap text-ink-3">Passo {step + 1} de 4</span>
+        {step === 3 && estimate ? (
+          // Total sempre visível no cabeçalho, mesmo com o painel recolhido (o destaque fica no conteúdo).
+          <span className="flex items-baseline gap-1.5 whitespace-nowrap" aria-hidden>
+            <span className="text-xs font-semibold text-ink-3">Total</span>
+            <span className="text-xl font-extrabold tracking-[-0.01em] text-accent-text">{formatCurrency(estimate.split.total)}</span>
+          </span>
+        ) : (
+          <span className="text-[13px] font-semibold whitespace-nowrap text-ink-3">Passo {step + 1} de 4</span>
+        )}
       </div>
       <div className="grid grid-cols-4 gap-1.5" aria-hidden>
         {STEPS.map((name, index) => (
@@ -327,7 +353,7 @@ export function HomePage() {
   );
 
   const chip = 'pointer-events-auto flex h-8 items-center gap-1.5 rounded-2xl bg-surface px-3 text-[13px] font-semibold text-ink shadow-[0_2px_10px_var(--color-shadow)]';
-  const fitPadding = isMobile ? { top: 215 + draft.stops.length * 48, bottom: 450, left: 150, right: 40 } : { top: 60, bottom: 60, left: 450, right: 470 };
+  const fitPadding = isMobile ? mobileFitPadding(snap, draft.stops.length) : { top: 60, bottom: 60, left: 450, right: 470 };
 
   return (
     <div className="relative h-dvh overflow-hidden">
