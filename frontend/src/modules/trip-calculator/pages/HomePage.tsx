@@ -35,17 +35,14 @@ const TOAST_MS = 2200;
 
 /**
  * Margens do enquadramento no celular: a rota fica na faixa de mapa entre o cartão de busca
- * (em cima) e o painel deslizante (embaixo). Acompanha a altura atual do painel e da tela;
- * margens maiores que a tela fariam o Google desistir e mostrar o mundo inteiro.
+ * (em cima) e o painel (embaixo), que tem a altura do conteúdo. Margens maiores que a tela
+ * fariam o Google desistir e mostrar o mundo inteiro, por isso sempre sobra uma faixa mínima.
  */
-function mobileFitPadding(snap: SheetSnap, stopCount: number): google.maps.Padding {
+function mobileFitPadding(sheetHeight: number, stopCount: number): google.maps.Padding {
   const height = typeof window === 'undefined' ? 800 : window.innerHeight;
-  const half = Math.min(360, height * 0.52);
-  // Em tela cheia o mapa quase não aparece: mantém o enquadramento da altura "meio".
-  const sheet = snap === 'peek' ? 170 : half;
-  const bottom = Math.round(sheet + 62 + 16); // painel + barra de abas + folga
   // Cartão de busca + altura do pino (ele "sobe" a partir do ponto). Os atalhos podem ficar sobre a rota.
   const card = 118 + stopCount * 48 + 46;
+  const bottom = Math.min(Math.round(sheetHeight + 62 + 16), height - card - 120); // painel + barra de abas + folga
   const top = Math.max(card, Math.min(card + 90, height - bottom - 160));
   return { top, bottom, left: 40, right: 40 };
 }
@@ -77,7 +74,8 @@ export function HomePage() {
   const addTrip = useTripHistoryStore((s) => s.add);
   const geolocation = useGeolocation();
 
-  const [snap, setSnap] = useState<SheetSnap>('half');
+  const [snap, setSnap] = useState<SheetSnap>('open');
+  const [sheetHeight, setSheetHeight] = useState(420);
   const [pickTarget, setPickTarget] = useState<PointTarget | null>(null);
   const [resolvingPoint, setResolvingPoint] = useState(false);
   const [savedSignature, setSavedSignature] = useState<string | null>(null);
@@ -137,8 +135,8 @@ export function HomePage() {
   const header = (
     <div className="flex items-baseline justify-between gap-3 pb-1">
       <h1 className="text-xl font-extrabold tracking-[-0.01em] text-ink">Sua viagem</h1>
-      {estimate && (
-        // Total sempre visível no cabeçalho, mesmo com o painel recolhido (o destaque fica no conteúdo).
+      {estimate && isMobile && snap === 'peek' && (
+        // Painel recolhido: o total continua visível no cabeçalho (aberto, o destaque fica no conteúdo).
         <span className="flex items-baseline gap-1.5 whitespace-nowrap" aria-hidden>
           <span className="text-xs font-semibold text-ink-3">Total</span>
           <span className="text-xl font-extrabold tracking-[-0.01em] text-accent-text">{formatCurrency(estimate.cost.fuelCost)}</span>
@@ -148,7 +146,7 @@ export function HomePage() {
   );
 
   const content = (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <SegmentedControl<TripMode>
         label="Tipo de viagem"
         value={draft.mode}
@@ -233,7 +231,9 @@ export function HomePage() {
   );
 
   const chip = 'pointer-events-auto flex h-8 items-center gap-1.5 rounded-2xl bg-surface px-3 text-[13px] font-semibold text-ink shadow-[0_2px_10px_var(--color-shadow)]';
-  const fitPadding = isMobile ? mobileFitPadding(snap, draft.stops.length) : { top: 60, bottom: 60, left: 450, right: 470 };
+  // Com o painel aberto em tela baixa não sobra mapa para o botão (ele cobriria o cartão de busca).
+  const roomForLocate = typeof window === 'undefined' || snap === 'peek' || window.innerHeight - sheetHeight - 62 > 200;
+  const fitPadding = isMobile ? mobileFitPadding(sheetHeight, draft.stops.length) : { top: 60, bottom: 60, left: 450, right: 470 };
 
   return (
     <div className="relative h-dvh overflow-hidden">
@@ -291,7 +291,7 @@ export function HomePage() {
 
       {!isMobile && <div className="absolute right-[452px] bottom-6 z-20">{locateButton}</div>}
 
-      <MapSheet label="Cálculo da viagem" docked={!isMobile} snap={snap} onSnapChange={setSnap} header={header} footer={footer} above={locateButton}>
+      <MapSheet label="Cálculo da viagem" docked={!isMobile} snap={snap} onSnapChange={setSnap} header={header} footer={footer} above={roomForLocate ? locateButton : undefined} onHeightChange={setSheetHeight}>
         {content}
       </MapSheet>
 

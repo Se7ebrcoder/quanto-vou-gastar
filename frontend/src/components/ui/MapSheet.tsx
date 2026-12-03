@@ -1,21 +1,12 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 
-export type SheetSnap = 'peek' | 'half' | 'full';
+/** "open": painel do tamanho do conteúdo (sem rolagem). "peek": só o cabeçalho, para ver o mapa. */
+export type SheetSnap = 'open' | 'peek';
 
-/** Alturas do painel no celular. "full" deixa ~70px do mapa visíveis acima dele. */
-const SNAP_CSS: Record<SheetSnap, string> = {
-  peek: '170px',
-  half: 'min(360px, 52dvh)',
-  full: 'calc(100dvh - 62px - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 70px)',
-};
-const NEXT_SNAP: Record<SheetSnap, SheetSnap> = { peek: 'half', half: 'full', full: 'peek' };
+/** Arrasto mínimo (px) para abrir/recolher; menos que isso conta como toque. */
+const DRAG_THRESHOLD = 30;
 const TAP_TOLERANCE = 6;
-
-function snapHeights(): Record<SheetSnap, number> {
-  const viewport = window.innerHeight;
-  return { peek: 170, half: Math.min(360, viewport * 0.52), full: viewport - 62 - 70 };
-}
 
 interface MapSheetProps {
   snap: SheetSnap;
@@ -24,55 +15,57 @@ interface MapSheetProps {
   docked: boolean;
   header: ReactNode;
   footer?: ReactNode;
-  /** Conteúdo flutuante logo acima do painel (ex.: botão "Minha localização"); some em tela cheia. */
+  /** Conteúdo flutuante logo acima do painel (ex.: botão "Minha localização"). */
   above?: ReactNode;
   children: ReactNode;
   label: string;
-  /** Quando muda (ex.: troca de passo), a rolagem do conteúdo volta ao topo. */
-  contentKey?: string | number;
+  /** Informa a altura atual do painel no celular (para o mapa enquadrar a rota acima dele). */
+  onHeightChange?: (height: number) => void;
 }
 
 /**
- * Painel deslizante sobre o mapa (bottom sheet) com três alturas: peek, meio e cheio.
- * Tocar na alça alterna as alturas; arrastar encaixa na altura mais próxima.
+ * Painel sobre o mapa (bottom sheet). Aberto, ocupa só a altura do conteúdo; recolhido, mostra
+ * apenas o cabeçalho. Tocar na alça alterna; arrastar para cima/baixo abre/recolhe.
+ * Só rola se a tela for pequena demais para o conteúdo.
  */
-export function MapSheet({ snap, onSnapChange, docked, header, footer, above, children, label, contentKey }: MapSheetProps) {
+export function MapSheet({ snap, onSnapChange, docked, header, footer, above, children, label, onHeightChange }: MapSheetProps) {
   const sheetRef = useRef<HTMLElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ startY: number; moved: boolean } | null>(null);
+  const collapsed = !docked && snap === 'peek';
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 });
-  }, [contentKey]);
-  const drag = useRef<{ startY: number; startHeight: number; moved: boolean } | null>(null);
-  const [dragHeight, setDragHeight] = useState<number | null>(null);
+    const sheet = sheetRef.current;
+    if (!sheet || docked || !onHeightChange) return;
+    // Só avisa quando a altura estabiliza (fim da animação), para o mapa não reenquadrar a cada quadro.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => onHeightChange(sheet.offsetHeight), 380);
+    });
+    observer.observe(sheet);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [docked, onHeightChange]);
+
+  const toggle = () => onSnapChange(snap === 'open' ? 'peek' : 'open');
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    drag.current = { startY: event.clientY, startHeight: sheetRef.current?.offsetHeight ?? 0, moved: false };
+    drag.current = { startY: event.clientY, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    const state = drag.current;
-    if (!state) return;
-    const dy = event.clientY - state.startY;
-    if (Math.abs(dy) > TAP_TOLERANCE) state.moved = true;
-    if (!state.moved) return;
-    const { peek, full } = snapHeights();
-    setDragHeight(Math.min(full, Math.max(peek - 40, state.startHeight - dy)));
+    if (drag.current && Math.abs(event.clientY - drag.current.startY) > TAP_TOLERANCE) drag.current.moved = true;
   }
-  function onPointerUp() {
+  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
     const state = drag.current;
     drag.current = null;
     if (!state) return;
-    if (!state.moved || dragHeight === null) {
-      onSnapChange(NEXT_SNAP[snap]);
-    } else {
-      const heights = snapHeights();
-      const nearest = (Object.keys(heights) as SheetSnap[]).reduce((best, key) =>
-        Math.abs(heights[key] - dragHeight) < Math.abs(heights[best] - dragHeight) ? key : best,
-      );
-      onSnapChange(nearest);
-    }
-    setDragHeight(null);
+    if (!state.moved) return toggle();
+    const dy = event.clientY - state.startY;
+    if (dy > DRAG_THRESHOLD) onSnapChange('peek');
+    else if (dy < -DRAG_THRESHOLD) onSnapChange('open');
   }
 
   return (
@@ -80,30 +73,29 @@ export function MapSheet({ snap, onSnapChange, docked, header, footer, above, ch
       ref={sheetRef}
       aria-label={label}
       data-snap={docked ? 'docked' : snap}
-      style={docked ? undefined : { height: dragHeight !== null ? `${dragHeight}px` : SNAP_CSS[snap] }}
       className={clsx(
         'z-40 flex flex-col bg-surface',
         docked
           ? 'absolute top-4 right-4 bottom-4 w-[420px] rounded-[26px] shadow-[0_8px_30px_var(--color-shadow)]'
-          : 'fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] rounded-t-[26px] shadow-[0_-8px_30px_var(--color-shadow)]',
-        !docked && dragHeight === null && 'transition-[height] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)]',
+          : 'fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] max-h-[calc(100dvh-62px-env(safe-area-inset-bottom)-env(safe-area-inset-top)-70px)] rounded-t-[26px] shadow-[0_-8px_30px_var(--color-shadow)]',
       )}
     >
-      {!docked && above && snap !== 'full' && <div className="absolute right-3.5 bottom-full mb-3">{above}</div>}
+      {!docked && above && <div className="absolute right-3.5 bottom-full mb-3">{above}</div>}
 
       {!docked && (
         <div
           role="button"
           tabIndex={0}
-          aria-label="Expandir ou recolher o painel"
+          aria-label={collapsed ? 'Abrir o painel' : 'Recolher o painel para ver o mapa'}
+          aria-expanded={!collapsed}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          onPointerCancel={() => (drag.current = null)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
-              onSnapChange(NEXT_SNAP[snap]);
+              toggle();
             }
           }}
           className="flex shrink-0 cursor-grab touch-none justify-center pt-2.5 pb-2 active:cursor-grabbing"
@@ -112,11 +104,24 @@ export function MapSheet({ snap, onSnapChange, docked, header, footer, above, ch
         </div>
       )}
 
-      <div className={clsx('shrink-0 px-4', docked && 'pt-5')}>{header}</div>
+      <div className={clsx('shrink-0 px-4', docked && 'pt-5', collapsed && 'pb-3')}>{header}</div>
 
-      <div ref={scrollRef} className="no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-5 pb-[18px]">{children}</div>
-
-      {footer && <div className="shrink-0 border-t border-line px-4 pt-2.5 pb-3">{footer}</div>}
+      {/* Conteúdo + rodapé: recolhem juntos com animação de altura (0fr ↔ 1fr). */}
+      <div
+        inert={collapsed}
+        className={clsx(
+          'grid min-h-0 transition-[grid-template-rows] duration-[350ms] ease-[cubic-bezier(.2,.8,.2,1)]',
+          docked ? 'flex-1' : 'shrink',
+          collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[minmax(0,1fr)]',
+        )}
+      >
+        <div className="flex min-h-0 flex-col overflow-hidden">
+          <div className={clsx('no-scrollbar min-h-0 shrink overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-3', docked ? 'flex-1 pt-5' : 'pt-3')}>
+            {children}
+          </div>
+          {footer && <div className="shrink-0 border-t border-line px-4 pt-2.5 pb-3">{footer}</div>}
+        </div>
+      </div>
     </section>
   );
 }

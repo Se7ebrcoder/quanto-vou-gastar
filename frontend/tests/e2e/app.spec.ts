@@ -44,8 +44,9 @@ test('calcula ida e volta numa tela só e salva no histórico', async ({ page })
 
   // 96 km + 99 km = 195 km ÷ 13 km/l = 15 L × R$ 6,50 = R$ 97,50
   await expect(page.getByTestId('trip-total')).toHaveText(/97,50/);
-  await expect(sheet(page).getByText('R$ 48,00')).toBeVisible(); // ida: 96 km
-  await expect(sheet(page).getByText('R$ 49,50')).toBeVisible(); // volta: 99 km
+  // Só o total: sem detalhar quanto custa a ida e a volta.
+  await expect(sheet(page).getByText('R$ 48,00')).toHaveCount(0);
+  await expect(sheet(page).getByText('R$ 49,50')).toHaveCount(0);
   // Sem rotas alternativas para escolher.
   await expect(sheet(page).getByText(/Recomendada/)).toHaveCount(0);
 
@@ -68,7 +69,7 @@ test('só volta usa apenas o trecho de volta', async ({ page }) => {
   await expect(page.getByTestId('trip-total')).toHaveText(/49,50/); // 99 km ÷ 13 × 6,50
 });
 
-test('calcula viagem com parada no caminho e detalha cada trecho', async ({ page }) => {
+test('calcula viagem com parada no caminho', async ({ page }) => {
   await page.goto('/');
   await pick(page, 'Origem', 'São Paulo');
   await page.getByRole('button', { name: 'Adicionar parada' }).click();
@@ -77,11 +78,33 @@ test('calcula viagem com parada no caminho e detalha cada trecho', async ({ page
   await sheet(page).getByRole('radio', { name: 'Só ida' }).click();
   await fillValues(page, '15', '6');
 
-  // 150 km ÷ 15 km/l × R$ 6 = R$ 60 · trechos: 93 km = R$ 37,20 e 57 km = R$ 22,80
+  // 150 km ÷ 15 km/l × R$ 6 = R$ 60 (trechos de 93 km + 57 km)
   await expect(page.getByTestId('trip-total')).toHaveText(/60,00/);
-  await expect(page.getByText('São Paulo, SP, Brasil → Campinas, SP, Brasil')).toBeVisible();
-  await expect(page.getByText('R$ 37,20')).toBeVisible();
-  await expect(page.getByText('R$ 22,80')).toBeVisible();
+  await expect(page.getByText('R$ 37,20')).toHaveCount(0);
+});
+
+test('o painel mostra tudo sem rolagem e pode ser recolhido para ver o mapa', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'desktop', 'No computador o painel é fixo ao lado do mapa.');
+  await page.goto('/');
+  await pick(page, 'Origem', 'São Paulo');
+  await pick(page, 'Destino', 'Campinas');
+  await fillValues(page, '13', '6,50');
+  await expect(page.getByTestId('trip-total')).toHaveText(/97,50/);
+  await page.waitForTimeout(500);
+
+  const scrollArea = sheet(page).locator('.overflow-y-auto');
+  const { scrollHeight, clientHeight } = await scrollArea.evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
+  expect(scrollHeight).toBeLessThanOrEqual(clientHeight + 1);
+  await expect(sheet(page).getByRole('button', { name: 'Salvar viagem' })).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Recolher o painel para ver o mapa' }).click();
+  await expect(sheet(page)).toHaveAttribute('data-snap', 'peek');
+  await expect(sheet(page).getByText('R$ 97,50').first()).toBeInViewport(); // total no cabeçalho
+  await expect(page.getByTestId('trip-total')).not.toBeInViewport();
+  await expect(sheet(page).getByLabel('Seu carro faz')).not.toBeInViewport();
+
+  await page.getByRole('button', { name: 'Abrir o painel' }).click();
+  await expect(sheet(page).getByLabel('Seu carro faz')).toBeInViewport();
 });
 
 test('avisa quando o consumo ou o preço não faz sentido', async ({ page }) => {
