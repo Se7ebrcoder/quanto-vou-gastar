@@ -1,20 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
-import { resetDatabaseConnection } from '@/services/database';
+import { openDB } from 'idb';
+import { DB_NAME, getDatabase, resetDatabaseConnection } from '@/services/database';
 import { buildTripEstimate } from '@/modules/trip-calculator/services/trip-calculator.service';
 import { initialTripDraft, type TripDraft } from '@/modules/trip-calculator/store/trip-draft.store';
 import { computeHistoryStats } from '../calculations/history-stats';
 import { createTripRecord, tripRecordToDraft } from '../services/trip-history.service';
 import { tripsRepository } from '../services/trips.repository';
+import type { TripRecord } from '../types/trip-history.types';
 
 const draft: TripDraft = {
   ...initialTripDraft,
   origin: { location: { lat: 1, lng: 1 }, label: 'Origem', source: 'map' },
   destination: { location: { lat: 2, lng: 2 }, label: 'Destino', source: 'map' },
   mode: 'outbound',
-  consumptionProfile: 'custom',
-  customKmPerLiter: 12,
-  passengers: 3,
+  kmPerLiter: 12,
+  pricePerLiter: 6,
   routes: {
     outbound: {
       direction: 'outbound',
@@ -25,10 +26,10 @@ const draft: TripDraft = {
   },
 };
 
-function makeRecord(date: string) {
-  const result = buildTripEstimate({ draft, vehicle: null, pricePerLiter: 6 });
+function makeRecord(date: string, from: TripDraft = draft) {
+  const result = buildTripEstimate(from);
   if (result.status !== 'ready') throw new Error('estimate');
-  return createTripRecord({ draft, estimate: result.estimate, vehicle: null, now: new Date(date) });
+  return createTripRecord({ draft: from, estimate: result.estimate, now: new Date(date) });
 }
 
 beforeEach(() => {
@@ -39,8 +40,8 @@ beforeEach(() => {
 describe('histórico de viagens', () => {
   it('cria registro com totais arredondados', () => {
     const record = makeRecord('2026-03-01T10:00:00Z');
-    expect(record.totals).toMatchObject({ distanceKm: 120, liters: 10, fuelCost: 60, total: 60, perPerson: 15 });
-    expect(record.participants).toBe(4);
+    expect(record.totals).toMatchObject({ distanceKm: 120, liters: 10, total: 60 });
+    expect(record).toMatchObject({ kmPerLiter: 12, pricePerLiter: 6 });
   });
 
   it('persiste, lista do mais recente ao mais antigo e exclui (IndexedDB)', async () => {
@@ -54,12 +55,10 @@ describe('histórico de viagens', () => {
     expect(await tripsRepository.get(newer.id)).toEqual(newer);
   });
 
-  it('refaz a simulação com as rotas salvas, sem precisar de rede', () => {
-    const record = makeRecord('2026-03-01T10:00:00Z');
-    const restored = tripRecordToDraft(record, []);
+  it('refaz a viagem com as rotas, o consumo e o preço salvos, sem precisar de rede', () => {
+    const restored = tripRecordToDraft(makeRecord('2026-03-01T10:00:00Z'));
     expect(restored.routes?.outbound?.routes[0]?.distanceMeters).toBe(120_000);
-    expect(restored.consumptionProfile).toBe('custom');
-    expect(restored.customKmPerLiter).toBe(12);
+    expect(restored).toMatchObject({ kmPerLiter: 12, pricePerLiter: 6 });
   });
 
   it('calcula estatísticas', () => {
@@ -71,12 +70,9 @@ describe('histórico de viagens', () => {
 describe('histórico com paradas', () => {
   it('guarda e restaura as paradas', () => {
     const stop = { location: { lat: 1.5, lng: 1.5 }, label: 'Parada', source: 'map' as const };
-    const withStop: TripDraft = { ...draft, stops: [stop], returnViaStops: true };
-    const result = buildTripEstimate({ draft: withStop, vehicle: null, pricePerLiter: 6 });
-    if (result.status !== 'ready') throw new Error('estimate');
-    const record = createTripRecord({ draft: withStop, estimate: result.estimate, vehicle: null });
+    const record = makeRecord('2026-01-01', { ...draft, stops: [stop], returnViaStops: true });
     expect(record.stops).toEqual([stop]);
-    const restored = tripRecordToDraft(record, []);
+    const restored = tripRecordToDraft(record);
     expect(restored.stops).toEqual([stop]);
     expect(restored.returnViaStops).toBe(true);
   });
@@ -85,6 +81,38 @@ describe('histórico com paradas', () => {
     const old = makeRecord('2026-01-01');
     delete old.stops;
     delete old.returnViaStops;
-    expect(tripRecordToDraft(old, []).stops).toEqual([]);
+    expect(tripRecordToDraft(old).stops).toEqual([]);
+  });
+
+  it('registros antigos com rota alternativa escolhida reabrem com aquela rota', () => {
+    const outbound = draft.routes.outbound!;
+    const old: TripRecord = {
+      ...makeRecord('2026-01-01'),
+      selectedRoute: { outbound: 1, return: 0 },
+      routes: { outbound: { ...outbound, routes: [outbound.routes[0]!, { ...outbound.routes[0]!, index: 1, distanceMeters: 130_000 }] }, return: null },
+    };
+    expect(tripRecordToDraft(old).routes?.outbound?.routes.map((r) => r.distanceMeters)).toEqual([130_000]);
+  });
+});
+
+describe('atualização do banco local', () => {
+  it('v1 → v2 remove veículos e preços, mas mantém as viagens salvas', async () => {
+    const trip = makeRecord('2026-01-01');
+    const v1 = await openDB(DB_NAME, 1, {
+      upgrade(db) {
+        db.createObjectStore('vehicles', { keyPath: 'id' });
+        db.createObjectStore('fuelPrices', { keyPath: 'fuelType' });
+        db.createObjectStore('trips', { keyPath: 'id' }).createIndex('createdAt', 'createdAt');
+        db.createObjectStore('stationPrices', { keyPath: 'id' });
+        db.createObjectStore('settings');
+      },
+    });
+    await v1.put('trips', trip);
+    await v1.put('vehicles', { id: 'v' });
+    v1.close();
+
+    const db = await getDatabase();
+    expect([...db.objectStoreNames].sort()).toEqual(['settings', 'trips']);
+    expect(await tripsRepository.get(trip.id)).toEqual(trip);
   });
 });

@@ -1,7 +1,6 @@
 import { Fragment, useMemo } from 'react';
 import { AdvancedMarker, ColorScheme, Map, Polyline, type MapMouseEvent } from '@vis.gl/react-google-maps';
-import { Fuel } from 'lucide-react';
-import type { GasStation, GeoPoint, LatLng } from '@qvg/shared';
+import type { GeoPoint, LatLng } from '@qvg/shared';
 import { useThemeStore } from '@/app/theme/theme.store';
 import { env, isGoogleMapsConfigured } from '@/constants/env';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -11,13 +10,12 @@ import type { PointTarget } from '../types/maps.types';
 import { MapFitBounds } from './MapFitBounds';
 import { MapUnavailable } from './MapUnavailable';
 
+/** Linha da rota no mapa (a mais rápida de cada sentido). */
 export interface MapRouteLine {
   id: string;
   encodedPolyline: string;
-  selected: boolean;
-  /** Cor da linha selecionada (ida/volta). */
+  /** Cor da linha: 'accent' (ida), 'orange' (volta) ou um hex. */
   color: string;
-  onSelect?: () => void;
 }
 
 interface TripMapProps {
@@ -26,9 +24,6 @@ interface TripMapProps {
   /** Paradas intermediárias (null = ainda não preenchida, não exibida). */
   stops?: Array<GeoPoint | null>;
   routes?: MapRouteLine[];
-  stations?: GasStation[];
-  selectedStationId?: string | null;
-  onStationSelect?: (station: GasStation) => void;
   /** Quando definido, um toque no mapa define este ponto. */
   pickTarget?: PointTarget | null;
   onPick?: (target: PointTarget, location: LatLng) => void;
@@ -54,8 +49,8 @@ function DropPin({ color, label }: { color: string; label: string }) {
 }
 
 const PIN_COLORS = {
-  light: { accent: '#0F766E', orange: '#E8900C', stop: '#4E5F5C', alt: '#7F8D8A' },
-  dark: { accent: '#2BB3A3', orange: '#F2A33A', stop: '#A2B2AE', alt: '#6F807C' },
+  light: { accent: '#0F766E', orange: '#E8900C', stop: '#4E5F5C' },
+  dark: { accent: '#2BB3A3', orange: '#F2A33A', stop: '#A2B2AE' },
 } as const;
 
 export function TripMap({
@@ -63,9 +58,6 @@ export function TripMap({
   destination,
   stops = [],
   routes = [],
-  stations = [],
-  selectedStationId,
-  onStationSelect,
   pickTarget,
   onPick,
   onMarkerMove,
@@ -83,12 +75,12 @@ export function TripMap({
   );
 
   const fitPoints = useMemo(() => {
-    const selected = decoded.filter((r) => r.selected).flatMap((r) => r.path);
+    const selected = decoded.flatMap((r) => r.path);
     const points = [origin?.location, ...stops.map((s) => s?.location), destination?.location].filter((p): p is LatLng => Boolean(p));
     return selected.length > 0 ? [...points, ...selected] : points;
   }, [decoded, origin, destination, stops]);
 
-  const fitKey = [origin?.location.lat, origin?.location.lng, destination?.location.lat, destination?.location.lng, stops.length, decoded.filter((r) => r.selected).map((r) => r.id).join(), JSON.stringify(fitPadding)].join('|');
+  const fitKey = [origin?.location.lat, origin?.location.lng, destination?.location.lat, destination?.location.lng, stops.length, decoded.map((r) => r.id).join(), JSON.stringify(fitPadding)].join('|');
 
   if (!isGoogleMapsConfigured) {
     return (
@@ -134,14 +126,7 @@ export function TripMap({
         onClick={handleClick}
         draggableCursor={pickTarget ? 'crosshair' : undefined}
       >
-        {decoded
-          .filter((r) => !r.selected)
-          .map((route) => (
-            <Polyline key={route.id} path={route.path} strokeColor={colors.alt} strokeOpacity={0.6} strokeWeight={5} clickable={Boolean(route.onSelect)} onClick={route.onSelect} zIndex={1} />
-          ))}
-        {decoded
-          .filter((r) => r.selected)
-          .map((route) => (
+        {decoded.map((route) => (
             <Fragment key={route.id}>
               {/* Contorno claro de 11px + linha de 5px, como no design. */}
               <Polyline path={route.path} strokeColor="#ffffff" strokeOpacity={theme === 'dark' ? 0.25 : 1} strokeWeight={11} zIndex={2} />
@@ -169,13 +154,6 @@ export function TripMap({
             ),
         )}
 
-        {stations.map((station) => (
-          <AdvancedMarker key={station.id} position={station.location} title={station.name} onClick={() => onStationSelect?.(station)} zIndex={selectedStationId === station.id ? 9 : 5}>
-            <span className={`grid size-8 place-items-center rounded-full border-2 border-[#fff] shadow-md ${selectedStationId === station.id ? 'scale-110 bg-orange' : 'bg-ink'}`}>
-              <Fuel size={15} className="text-bg" aria-hidden />
-            </span>
-          </AdvancedMarker>
-        ))}
 
         <MapFitBounds points={fitPoints} fitKey={fitKey} padding={fitPadding} />
       </Map>

@@ -4,7 +4,10 @@ import type { LegDirection } from '@/modules/trip-calculator/types/trip.types';
 import type { LegRoutes } from '../types/route.types';
 import { pointsForDirection, type TripPoints } from '../utils/waypoints';
 
-/** Solicita ao backend as rotas reais (Google Routes API), opcionalmente com paradas intermediárias. */
+/**
+ * Solicita ao backend a rota real mais rápida (Google Routes API, considerando o trânsito),
+ * opcionalmente com paradas intermediárias. Sem rotas alternativas: o app só calcula o custo.
+ */
 export async function fetchRoutes(
   origin: LatLng,
   destination: LatLng,
@@ -13,7 +16,7 @@ export async function fetchRoutes(
 ) {
   return apiRequest<RouteCalculationResponse>('/routes/calculate', {
     method: 'POST',
-    body: { origin, destination, intermediates, alternatives: true },
+    body: { origin, destination, intermediates },
     signal,
   });
 }

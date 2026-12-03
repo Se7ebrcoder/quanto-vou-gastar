@@ -1,11 +1,8 @@
 import type { GeoPoint } from '@qvg/shared';
-import type { FuelType } from '@/modules/fuel/types/fuel.types';
-import type { AdditionalExpenses } from '@/modules/passengers/types/passengers.types';
 import type { TripRoutesState } from '@/modules/routes/types/route.types';
 import type { LegCost, LegDirection, TripMode } from '@/modules/trip-calculator/types/trip.types';
-import type { ConsumptionProfile } from '@/modules/vehicles/types/vehicle.types';
 
-/** Simulação salva. Guarda as rotas para permitir refazer o cálculo offline. */
+/** Viagem salva. Guarda as rotas para permitir refazer o cálculo offline. */
 export interface TripRecord {
   id: string;
   createdAt: string;
@@ -16,26 +13,17 @@ export interface TripRecord {
   returnViaStops?: boolean;
   mode: TripMode;
   routes: TripRoutesState;
-  selectedRoute: Record<LegDirection, number>;
-  vehicle: { id: string; name: string } | null;
-  fuelType: FuelType | null;
-  consumptionProfile: ConsumptionProfile;
+  /** Registros antigos guardavam rotas alternativas e qual foi escolhida. */
+  selectedRoute?: Record<LegDirection, number>;
   kmPerLiter: number;
   pricePerLiter: number;
-  passengers: number;
-  includeDriver: boolean;
-  participants: number;
-  expenses: AdditionalExpenses;
   totals: {
     legs: LegCost[];
     distanceKm: number;
     durationSeconds: number;
     liters: number;
-    /** Valores monetários arredondados a 2 casas. */
-    fuelCost: number;
-    expensesTotal: number;
+    /** Custo total arredondado a 2 casas. */
     total: number;
-    perPerson: number | null;
   };
 }
 

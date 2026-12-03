@@ -37,7 +37,6 @@ export function TripHistoryCard({ trip, selectable, selected, onToggleSelect }: 
         <div className="shrink-0 text-right">
           <p className="text-base font-extrabold text-ink">{formatCurrency(trip.totals.total)}</p>
           <p className="text-xs text-ink-3">{formatKm(trip.totals.distanceKm)}</p>
-          {trip.totals.perPerson !== null && trip.participants > 1 && <p className="text-xs text-ink-3">{formatCurrency(trip.totals.perPerson)}/pessoa</p>}
         </div>
       </Link>
     </article>

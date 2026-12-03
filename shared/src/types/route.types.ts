@@ -43,7 +43,6 @@ export interface RouteCalculationRequest {
   destination: LatLng;
   /** Paradas intermediárias, na ordem de visita. */
   intermediates?: LatLng[];
-  alternatives?: boolean;
 }
 
 export interface RouteCalculationResponse {

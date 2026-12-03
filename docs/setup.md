@@ -17,7 +17,7 @@ No [Google Cloud Console](https://console.cloud.google.com/google/maps-apis), em
 - Crie um **Map ID** (Map Management, tipo JavaScript, vetorial) para os marcadores avançados. Em desenvolvimento, `DEMO_MAP_ID` funciona.
 
 **Chave de servidor** → `backend/.env`
-- APIs: **Routes API**, **Places API (New)** e **Geocoding API**.
+- APIs: **Routes API** e **Geocoding API**.
 - Restrição: *Endereços IP* do servidor.
 
 ```bash
@@ -38,7 +38,7 @@ cp backend/.env.example backend/.env
 
 Funcionamento parcial:
 - Sem chave de navegador: o mapa mostra um aviso e a pesquisa de endereços usa a Geocoding API pelo backend.
-- Sem chave de servidor: rotas, geocodificação e postos respondem `503` com mensagem clara. As funções locais continuam funcionando.
+- Sem chave de servidor: rotas e geocodificação respondem `503` com mensagem clara. As funções locais continuam funcionando.
 
 ## 3. Executar
 ```bash
@@ -54,7 +54,7 @@ npm run test:e2e       # Playwright: fluxos principais em Pixel 7 e Desktop Chro
 ```
 Os testes não chamam o Google: o backend recebe um `fetch` falso e os testes E2E interceptam `/api/v1/*` com respostas fixas.
 
-Para validar a integração real, com as chaves configuradas: `npm run dev` e calcule uma rota (ex.: São Paulo → Campinas). Os postos aparecem em **Postos → No trajeto**.
+Para validar a integração real, com as chaves configuradas: `npm run dev` e calcule uma rota (ex.: São Paulo → Campinas).
 
 ## 5. Build
 ```bash

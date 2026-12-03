@@ -1,7 +1,4 @@
 import type { RouteOption } from '@qvg/shared';
-import type { FuelType } from '@/modules/fuel/types/fuel.types';
-import type { CostSplitResult } from '@/modules/passengers/types/passengers.types';
-import type { ConsumptionProfile } from '@/modules/vehicles/types/vehicle.types';
 import type { LegDirection, TripCostResult, TripMode } from './trip.types';
 
 export interface SelectedLeg {
@@ -9,14 +6,13 @@ export interface SelectedLeg {
   route: RouteOption;
 }
 
+/** Estimativa da viagem: rota mais rápida de cada sentido + consumo (km/l) + preço do litro. */
 export interface TripEstimate {
   mode: TripMode;
   legs: SelectedLeg[];
-  fuelType: FuelType | null;
-  consumption: { kmPerLiter: number; profileUsed: ConsumptionProfile; isFallback: boolean };
+  kmPerLiter: number;
   pricePerLiter: number;
   cost: TripCostResult;
-  split: CostSplitResult;
 }
 
 export type TripEstimateResult =

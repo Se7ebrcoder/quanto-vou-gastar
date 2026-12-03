@@ -35,7 +35,8 @@ describe('POST /api/v1/routes/calculate', () => {
 
     const sent = JSON.parse(String(calls[0]?.init?.body));
     expect(sent.travelMode).toBe('DRIVE');
-    expect(sent.computeAlternativeRoutes).toBe(true);
+    // Só a rota mais rápida: o app não oferece rotas alternativas.
+    expect(sent.computeAlternativeRoutes).toBe(false);
     expect((calls[0]?.init?.headers as Record<string, string>)['X-Goog-Api-Key']).toBe('test-key');
   });
 

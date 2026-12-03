@@ -6,13 +6,12 @@ Banco `quanto-vou-gastar`, definido em `frontend/src/services/database.ts`.
 
 | Store | Chave | Conteúdo |
 |---|---|---|
-| `vehicles` | `id` (índice `createdAt`) | `Vehicle`: nome, marca, modelo, tipo, `consumption[fuel] = { city?, highway?, average? }` |
-| `fuelPrices` | `fuelType` | Preço atual + `history[]` (até 20 preços informados, com data) |
-| `trips` | `id` (índice `createdAt`) | `TripRecord`: pontos, paradas e coordenadas, modalidade, **rotas completas (polyline)**, veículo, combustível, consumo, preço, passageiros, despesas e totais |
-| `stationPrices` | `stationId:fuelType` (índice `stationId`) | Preço visto pelo usuário em um posto, com data |
-| `settings` | string | `defaultVehicleId` |
+| `trips` | `id` (índice `createdAt`) | `TripRecord`: pontos, paradas e coordenadas, modalidade, **rotas completas (polyline)**, km por litro, preço do litro e totais |
+| `settings` | string | Reservado para preferências futuras |
 
-O rascunho da simulação em andamento fica no `localStorage` (`qvg-trip-draft`), para não se perder ao recarregar.
+A versão 2 do banco removeu `vehicles`, `fuelPrices` e `stationPrices` (app simplificado); as viagens salvas foram mantidas. Registros antigos continuam abrindo: os campos que deixaram de existir (veículo, passageiros, despesas) são ignorados, e a rota que tinha sido escolhida é a usada ao refazer.
+
+A viagem em preparação fica no `localStorage` (`qvg-trip-draft`, versão 2), incluindo km por litro e preço, para não se perder ao recarregar e já vir preenchida na próxima viagem.
 
 ### Migrações
 `DB_VERSION` e a lista `migrations` em `database.ts`: cada item leva o banco de uma versão à seguinte. Para mudar o esquema:
@@ -40,10 +39,12 @@ app_user 1─N gas_station_price_report
 
 Subir localmente: `docker compose --profile cloud up postgres` (a migração roda na criação do volume).
 
+> Esse esquema reflete o modelo anterior (veículos, preços por combustível, despesas). Revise-o quando a sincronização for implementada.
+
 ### Sincronização futura (roteiro)
 1. Identidade anônima por dispositivo ou login opcional (`app_user`).
 2. Prisma ORM a partir desse esquema (`prisma db pull`) e repositórios em `backend/src/database/repositories`.
 3. Endpoints `/api/v1/sync/push|pull` com `updated_at` para resolver conflitos (o mais recente vence).
 4. Backup: `pg_dump` diário + retenção de 7/30 dias.
 
-Dados do Google (postos, rotas) não são armazenados permanentemente no servidor: só o Place ID e os dados informados pelo usuário.
+Dados do Google (rotas) não são armazenados permanentemente no servidor.

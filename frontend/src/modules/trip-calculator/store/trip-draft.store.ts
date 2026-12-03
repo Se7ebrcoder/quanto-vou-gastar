@@ -1,16 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { GeoPoint } from '@qvg/shared';
-import type { FuelType } from '@/modules/fuel/types/fuel.types';
-import { EMPTY_EXPENSES } from '@/modules/passengers/calculations/cost-split';
-import type { AdditionalExpenses } from '@/modules/passengers/types/passengers.types';
 import type { LegRoutes, TripRoutesState } from '@/modules/routes/types/route.types';
 import { MAX_STOPS, type TripPoints } from '@/modules/routes/utils/waypoints';
-import { getCompatibleFuels } from '@/modules/vehicles/calculations/consumption';
-import type { ConsumptionProfile, Vehicle } from '@/modules/vehicles/types/vehicle.types';
 import type { LegDirection, TripMode } from '../types/trip.types';
 
-/** Estado da simulação em andamento (persistido para não se perder ao recarregar). */
+/**
+ * Viagem em preparação (persistida para não se perder ao recarregar).
+ * Consumo e preço continuam preenchidos para as próximas viagens.
+ */
 export interface TripDraft {
   origin: GeoPoint | null;
   destination: GeoPoint | null;
@@ -19,17 +17,12 @@ export interface TripDraft {
   /** Na volta, repassar pelas paradas (ordem inversa). Padrão: volta direta. */
   returnViaStops: boolean;
   mode: TripMode;
-  vehicleId: string | null;
-  fuelType: FuelType | null;
-  consumptionProfile: ConsumptionProfile;
-  customKmPerLiter: number | null;
-  passengers: number;
-  includeDriver: boolean;
-  expenses: AdditionalExpenses;
+  /** Quantos km o carro faz com 1 litro. */
+  kmPerLiter: number | null;
+  /** Preço do litro de combustível. */
+  pricePerLiter: number | null;
+  /** Rota mais rápida de cada sentido, calculada pelo Google. */
   routes: TripRoutesState;
-  selectedRoute: Record<LegDirection, number>;
-  /** Indica que o usuário pediu o resultado (botão Calcular). */
-  showResults: boolean;
 }
 
 interface TripDraftActions {
@@ -42,23 +35,16 @@ interface TripDraftActions {
   moveStop: (index: number, offset: -1 | 1) => void;
   setReturnViaStops: (value: boolean) => void;
   setMode: (mode: TripMode) => void;
-  selectVehicle: (vehicle: Vehicle | null) => void;
-  setFuelType: (fuel: FuelType) => void;
-  setConsumptionProfile: (profile: ConsumptionProfile) => void;
-  setCustomKmPerLiter: (value: number | null) => void;
-  setPassengers: (value: number) => void;
-  setIncludeDriver: (value: boolean) => void;
-  setExpense: (key: keyof AdditionalExpenses, value: number) => void;
+  setKmPerLiter: (value: number | null) => void;
+  setPricePerLiter: (value: number | null) => void;
   setLegRoutes: (leg: LegRoutes) => void;
-  selectRoute: (direction: LegDirection, index: number) => void;
-  setShowResults: (value: boolean) => void;
   loadDraft: (draft: Partial<TripDraft>) => void;
   reset: () => void;
 }
 
 const EMPTY_ROUTES: TripRoutesState = { outbound: null, return: null };
 /** Qualquer mudança nos pontos invalida as rotas (elas são recalculadas automaticamente). */
-const ROUTES_RESET = { routes: EMPTY_ROUTES, selectedRoute: { outbound: 0, return: 0 } };
+const ROUTES_RESET = { routes: EMPTY_ROUTES };
 
 export const initialTripDraft: TripDraft = {
   origin: null,
@@ -66,23 +52,41 @@ export const initialTripDraft: TripDraft = {
   stops: [],
   returnViaStops: false,
   mode: 'round',
-  vehicleId: null,
-  fuelType: 'gasolina_comum',
-  consumptionProfile: 'highway',
-  customKmPerLiter: null,
-  passengers: 0,
-  includeDriver: true,
-  expenses: EMPTY_EXPENSES,
+  kmPerLiter: null,
+  pricePerLiter: null,
   routes: EMPTY_ROUTES,
-  selectedRoute: { outbound: 0, return: 0 },
-  showResults: false,
 };
+
+/** Rascunho salvo pela versão anterior do app (com veículos, preços por combustível e rotas alternativas). */
+interface DraftV1 extends Partial<Omit<TripDraft, 'kmPerLiter' | 'pricePerLiter'>> {
+  customKmPerLiter?: number | null;
+  selectedRoute?: Record<LegDirection, number>;
+}
+
+/** Converte o rascunho da versão anterior: mantém pontos e rotas e usa o consumo personalizado, se houver. */
+export function migrateDraftV1(old: DraftV1): TripDraft {
+  const keepSelected = (direction: LegDirection): LegRoutes | null => {
+    const leg = old.routes?.[direction];
+    if (!leg) return null;
+    const chosen = leg.routes[old.selectedRoute?.[direction] ?? 0] ?? leg.routes[0];
+    return chosen ? { ...leg, routes: [chosen] } : null;
+  };
+  return {
+    ...initialTripDraft,
+    origin: old.origin ?? null,
+    destination: old.destination ?? null,
+    stops: old.stops ?? [],
+    returnViaStops: old.returnViaStops ?? false,
+    mode: old.mode ?? 'round',
+    kmPerLiter: old.customKmPerLiter ?? null,
+    routes: { outbound: keepSelected('outbound'), return: keepSelected('return') },
+  };
+}
 
 export const useTripDraftStore = create<TripDraft & TripDraftActions>()(
   persist(
     (set) => ({
       ...initialTripDraft,
-      // Alterar um ponto invalida as rotas calculadas (serão recalculadas automaticamente).
       setOrigin: (origin) => set({ origin, ...ROUTES_RESET }),
       setDestination: (destination) => set({ destination, ...ROUTES_RESET }),
       swapPoints: () =>
@@ -97,7 +101,6 @@ export const useTripDraftStore = create<TripDraft & TripDraftActions>()(
               outbound: s.routes.return && { ...s.routes.return, direction: 'outbound' },
               return: s.routes.outbound && { ...s.routes.outbound, direction: 'return' },
             },
-            selectedRoute: { outbound: s.selectedRoute.return, return: s.selectedRoute.outbound },
           };
         }),
       addStop: (point = null) =>
@@ -113,41 +116,25 @@ export const useTripDraftStore = create<TripDraft & TripDraftActions>()(
           [stops[index], stops[target]] = [stops[target]!, stops[index]!];
           return { stops, ...ROUTES_RESET };
         }),
-      setReturnViaStops: (returnViaStops) =>
-        set((s) => ({ returnViaStops, routes: { ...s.routes, return: null }, selectedRoute: { ...s.selectedRoute, return: 0 } })),
+      setReturnViaStops: (returnViaStops) => set((s) => ({ returnViaStops, routes: { ...s.routes, return: null } })),
       setMode: (mode) => set({ mode }),
-      selectVehicle: (vehicle) =>
-        set((s) => {
-          if (!vehicle) return { vehicleId: null, consumptionProfile: 'custom' };
-          const compatible = getCompatibleFuels(vehicle);
-          const fuelType = s.fuelType && compatible.includes(s.fuelType) ? s.fuelType : (compatible[0] ?? null);
-          return {
-            vehicleId: vehicle.id,
-            fuelType,
-            consumptionProfile: s.consumptionProfile === 'custom' ? 'highway' : s.consumptionProfile,
-          };
-        }),
-      setFuelType: (fuelType) => set({ fuelType }),
-      setConsumptionProfile: (consumptionProfile) => set({ consumptionProfile }),
-      setCustomKmPerLiter: (customKmPerLiter) => set({ customKmPerLiter }),
-      setPassengers: (passengers) => set({ passengers }),
-      setIncludeDriver: (includeDriver) => set({ includeDriver }),
-      setExpense: (key, value) => set((s) => ({ expenses: { ...s.expenses, [key]: value } })),
+      setKmPerLiter: (kmPerLiter) => set({ kmPerLiter }),
+      setPricePerLiter: (pricePerLiter) => set({ pricePerLiter }),
       setLegRoutes: (leg) => set((s) => ({ routes: { ...s.routes, [leg.direction]: leg } })),
-      selectRoute: (direction, index) => set((s) => ({ selectedRoute: { ...s.selectedRoute, [direction]: index } })),
-      setShowResults: (showResults) => set({ showResults }),
       loadDraft: (draft) => set({ ...initialTripDraft, ...draft }),
       reset: () => set({ ...initialTripDraft }),
     }),
-    { name: 'qvg-trip-draft', version: 1 },
+    {
+      name: 'qvg-trip-draft',
+      version: 2,
+      migrate: (persisted, version) => (version < 2 ? migrateDraftV1((persisted ?? {}) as DraftV1) : (persisted as TripDraft)),
+    },
   ),
 );
 
-/** Rota selecionada de um trecho, se já calculada. */
-export function selectedLegRoute(draft: Pick<TripDraft, 'routes' | 'selectedRoute'>, direction: LegDirection) {
-  const leg = draft.routes[direction];
-  if (!leg) return null;
-  return leg.routes[draft.selectedRoute[direction]] ?? leg.routes[0] ?? null;
+/** Rota usada em um sentido: sempre a mais rápida (a primeira devolvida pelo Google). */
+export function legRoute(draft: Pick<TripDraft, 'routes'>, direction: LegDirection) {
+  return draft.routes[direction]?.routes[0] ?? null;
 }
 
 /** Pontos completos da viagem, ou null enquanto origem, destino ou alguma parada não estiver definida. */

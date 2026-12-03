@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RouteOption } from '@qvg/shared';
 import { buildTripEstimate } from '../services/trip-calculator.service';
-import { initialTripDraft, type TripDraft } from '../store/trip-draft.store';
-import type { Vehicle } from '@/modules/vehicles/types/vehicle.types';
+import { initialTripDraft, migrateDraftV1, type TripDraft } from '../store/trip-draft.store';
 
 const route = (km: number, index = 0): RouteOption => ({
   index,
@@ -13,77 +12,66 @@ const route = (km: number, index = 0): RouteOption => ({
   warnings: [],
 });
 
-const vehicle: Vehicle = {
-  id: 'v',
-  name: 'Carro',
-  kind: 'carro',
-  consumption: { gasolina_comum: { highway: 12, city: 9 } },
-  createdAt: '',
-  updatedAt: '',
-};
-
 const baseDraft: TripDraft = {
   ...initialTripDraft,
   origin: { location: { lat: -23.5, lng: -46.6 }, label: 'A', source: 'search' },
   destination: { location: { lat: -22.9, lng: -47.0 }, label: 'B', source: 'search' },
-  vehicleId: 'v',
-  fuelType: 'gasolina_comum',
-  consumptionProfile: 'highway',
   mode: 'round',
+  kmPerLiter: 12,
+  pricePerLiter: 6,
   routes: {
-    outbound: { direction: 'outbound', routes: [route(120), route(130, 1)], calculatedAt: '' },
+    outbound: { direction: 'outbound', routes: [route(120)], calculatedAt: '' },
     return: { direction: 'return', routes: [route(125)], calculatedAt: '' },
   },
 };
 
 describe('buildTripEstimate', () => {
-  it('calcula ida e volta com rotas distintas, despesas e divisão', () => {
-    const result = buildTripEstimate({
-      draft: { ...baseDraft, passengers: 3, includeDriver: true, expenses: { tolls: 20, parking: 0, food: 0, other: 0 } },
-      vehicle,
-      pricePerLiter: 6,
-    });
+  it('ida e volta com distâncias diferentes: 245 km ÷ 12 km/l × R$ 6', () => {
+    const result = buildTripEstimate(baseDraft);
     expect(result.status).toBe('ready');
     if (result.status !== 'ready') return;
     expect(result.estimate.cost.totalDistanceKm).toBe(245);
     expect(result.estimate.cost.legs.map((l) => l.cost)).toEqual([60, 62.5]);
-    expect(result.estimate.split.total).toBe(142.5);
-    expect(result.estimate.split.perPerson).toBeCloseTo(35.625, 10);
+    expect(result.estimate.cost.fuelCost).toBe(122.5);
   });
 
-  it('respeita a rota alternativa selecionada', () => {
-    const result = buildTripEstimate({
-      draft: { ...baseDraft, mode: 'outbound', selectedRoute: { outbound: 1, return: 0 } },
-      vehicle,
-      pricePerLiter: 6,
-    });
-    expect(result.status === 'ready' && result.estimate.cost.totalDistanceKm).toBe(130);
+  it('usa sempre a rota mais rápida (a primeira devolvida pelo Google)', () => {
+    const draft: TripDraft = {
+      ...baseDraft,
+      mode: 'outbound',
+      routes: { ...baseDraft.routes, outbound: { direction: 'outbound', routes: [route(120), route(100, 1)], calculatedAt: '' } },
+    };
+    const result = buildTripEstimate(draft);
+    expect(result.status === 'ready' && result.estimate.cost.totalDistanceKm).toBe(120);
   });
 
   it('somente volta usa apenas o trecho de volta', () => {
-    const result = buildTripEstimate({ draft: { ...baseDraft, mode: 'return' }, vehicle, pricePerLiter: 6 });
+    const result = buildTripEstimate({ ...baseDraft, mode: 'return' });
     expect(result.status === 'ready' && result.estimate.legs.map((l) => l.direction)).toEqual(['return']);
   });
 
   it('lista pendências quando faltam dados', () => {
-    const result = buildTripEstimate({
-      draft: { ...initialTripDraft, consumptionProfile: 'custom', customKmPerLiter: 0 },
-      vehicle: null,
-      pricePerLiter: null,
-    });
+    const result = buildTripEstimate({ ...initialTripDraft });
     expect(result.status).toBe('incomplete');
     if (result.status !== 'incomplete') return;
-    expect(result.issues).toEqual(
-      expect.arrayContaining(['Defina a origem.', 'Defina o destino.', 'Informe o preço por litro.']),
-    );
+    expect(result.issues).toEqual([
+      'Defina a origem.',
+      'Defina o destino.',
+      'Informe quantos km seu carro faz por litro.',
+      'Informe o preço do litro.',
+    ]);
+  });
+
+  it('rejeita consumo e preço fora da realidade', () => {
+    const result = buildTripEstimate({ ...baseDraft, kmPerLiter: 0, pricePerLiter: 80 });
+    expect(result.status === 'incomplete' && result.issues).toEqual([
+      'O consumo deve ser maior que zero.',
+      'Preço acima de R$ 50 por litro parece incorreto.',
+    ]);
   });
 
   it('exige rota calculada (nunca usa linha reta)', () => {
-    const result = buildTripEstimate({
-      draft: { ...baseDraft, routes: { outbound: null, return: null } },
-      vehicle,
-      pricePerLiter: 6,
-    });
+    const result = buildTripEstimate({ ...baseDraft, routes: { outbound: null, return: null } });
     expect(result.status).toBe('incomplete');
   });
 });
@@ -112,7 +100,7 @@ describe('buildTripEstimate com paradas', () => {
   };
 
   it('calcula custo de cada trecho entre paradas e a volta direta', () => {
-    const result = buildTripEstimate({ draft: stopDraft, vehicle, pricePerLiter: 6 });
+    const result = buildTripEstimate(stopDraft);
     expect(result.status).toBe('ready');
     if (result.status !== 'ready') return;
     const [ida, volta] = result.estimate.cost.legs;
@@ -125,7 +113,24 @@ describe('buildTripEstimate com paradas', () => {
   });
 
   it('exige que todas as paradas estejam preenchidas', () => {
-    const result = buildTripEstimate({ draft: { ...stopDraft, stops: [null] }, vehicle, pricePerLiter: 6 });
+    const result = buildTripEstimate({ ...stopDraft, stops: [null] });
     expect(result.status === 'incomplete' && result.issues).toContain('Preencha ou remova a parada 1.');
+  });
+});
+
+describe('rascunho salvo pela versão anterior', () => {
+  it('mantém pontos, a rota escolhida e o consumo personalizado', () => {
+    const migrated = migrateDraftV1({
+      origin: baseDraft.origin,
+      destination: baseDraft.destination,
+      mode: 'outbound',
+      customKmPerLiter: 11,
+      selectedRoute: { outbound: 1, return: 0 },
+      routes: { outbound: { direction: 'outbound', routes: [route(120), route(130, 1)], calculatedAt: '' }, return: null },
+    });
+    expect(migrated.kmPerLiter).toBe(11);
+    expect(migrated.pricePerLiter).toBeNull();
+    expect(migrated.routes.outbound?.routes.map((r) => r.distanceMeters)).toEqual([130_000]);
+    expect(migrated.origin?.label).toBe('A');
   });
 });

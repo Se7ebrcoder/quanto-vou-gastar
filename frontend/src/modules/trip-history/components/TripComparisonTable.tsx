@@ -1,4 +1,3 @@
-import { FUEL_LABELS } from '@/modules/fuel/constants/fuel.constants';
 import { TRIP_MODE_LABELS } from '@/modules/trip-calculator/constants/trip.constants';
 import { formatCurrency, formatDate, formatDuration, formatKm, formatKmPerLiter, formatLiters } from '@/utils/format';
 import type { TripRecord } from '../types/trip-history.types';
@@ -8,15 +7,10 @@ const ROWS: Array<{ label: string; value: (t: TripRecord) => string }> = [
   { label: 'Modalidade', value: (t) => TRIP_MODE_LABELS[t.mode] },
   { label: 'Distância', value: (t) => formatKm(t.totals.distanceKm) },
   { label: 'Tempo', value: (t) => formatDuration(t.totals.durationSeconds) },
-  { label: 'Veículo', value: (t) => t.vehicle?.name ?? 'Personalizado' },
-  { label: 'Combustível', value: (t) => (t.fuelType ? FUEL_LABELS[t.fuelType] : '—') },
   { label: 'Consumo', value: (t) => formatKmPerLiter(t.kmPerLiter) },
   { label: 'Preço/L', value: (t) => formatCurrency(t.pricePerLiter) },
   { label: 'Litros', value: (t) => formatLiters(t.totals.liters) },
-  { label: 'Combustível (R$)', value: (t) => formatCurrency(t.totals.fuelCost) },
-  { label: 'Despesas', value: (t) => formatCurrency(t.totals.expensesTotal) },
   { label: 'Total', value: (t) => formatCurrency(t.totals.total) },
-  { label: 'Por pessoa', value: (t) => (t.totals.perPerson !== null ? formatCurrency(t.totals.perPerson) : '—') },
 ];
 
 /** Comparação lado a lado de viagens salvas. */

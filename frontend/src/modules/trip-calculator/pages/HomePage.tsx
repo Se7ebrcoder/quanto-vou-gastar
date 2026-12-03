@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useMemo, useState } from 'react';
 import { Check, LocateFixed, Plus, X } from 'lucide-react';
 import type { LatLng } from '@qvg/shared';
 import { Alert } from '@/components/feedback/Alert';
 import { Spinner } from '@/components/feedback/Spinner';
+import { DecimalInput } from '@/components/forms/DecimalInput';
 import { Toggle } from '@/components/forms/Toggle';
 import { Button } from '@/components/ui/Button';
 import { MapSheet, type SheetSnap } from '@/components/ui/MapSheet';
@@ -14,8 +14,6 @@ import { useIsMobile } from '@/hooks/useMediaQuery';
 import { TripMap, type MapRouteLine } from '@/modules/maps/components/TripMap';
 import { pointFromCoordinates } from '@/modules/maps/services/geocoding.service';
 import type { PointTarget } from '@/modules/maps/types/maps.types';
-import { PassengersSection } from '@/modules/passengers/components/PassengersSection';
-import { RouteOptions } from '@/modules/routes/components/RouteOptions';
 import { useTripRoutes } from '@/modules/routes/hooks/useTripRoutes';
 import { MAX_STOPS } from '@/modules/routes/utils/waypoints';
 import { createTripRecord } from '@/modules/trip-history/services/trip-history.service';
@@ -24,26 +22,17 @@ import { formatCurrency } from '@/utils/format';
 import { hapticTap } from '@/utils/haptics';
 import { TripSearchCard } from '../components/TripSearchCard';
 import { TripSummary } from '../components/TripSummary';
-import { VehicleFuelSection } from '../components/VehicleFuelSection';
 import { LEGS_BY_MODE } from '../constants/trip.constants';
 import { useTripCalculator } from '../hooks/useTripCalculator';
-import { selectedLegRoute, useTripDraftStore } from '../store/trip-draft.store';
+import { useTripDraftStore } from '../store/trip-draft.store';
 import type { TripEstimate } from '../types/trip-estimate.types';
 import type { TripMode } from '../types/trip.types';
-import { validateTripPoints } from '../validators/trip.validator';
+import { validateKmPerLiter, validatePrice } from '../validators/trip.validator';
 
-/** Passos do fluxo. O passo fica na URL (?passo=2), então o botão Voltar do aparelho funciona. */
-const STEPS = ['Rota', 'Veículo e preço', 'Passageiros', 'Resultado'] as const;
 const SHORT_MODE_LABELS: Record<TripMode, string> = { outbound: 'Só ida', return: 'Só volta', round: 'Ida e volta' };
 const LEG_COLORS = { outbound: 'accent', return: 'orange' } as const;
 const TOAST_MS = 2200;
 
-/** Estado do histórico do navegador: quantos passos foram empilhados (para o Voltar do aparelho). */
-interface WizardHistoryState {
-  wizardDepth?: number;
-}
-
-/** Assinatura da estimativa para saber se já foi salva no histórico. */
 /**
  * Margens do enquadramento no celular: a rota fica na faixa de mapa entre o cartão de busca
  * (em cima) e o painel deslizante (embaixo). Acompanha a altura atual do painel e da tela;
@@ -61,59 +50,45 @@ function mobileFitPadding(snap: SheetSnap, stopCount: number): google.maps.Paddi
   return { top, bottom, left: 40, right: 40 };
 }
 
-const estimateSignature =(estimate: TripEstimate) =>
-  JSON.stringify([estimate.mode, estimate.cost.legs.map((l) => l.segments?.map((s) => s.from + s.to)), estimate.legs.map((l) => l.route.encodedPolyline.length + ':' + l.route.distanceMeters), estimate.consumption.kmPerLiter, estimate.pricePerLiter, estimate.split]);
+/** Assinatura da estimativa para saber se ela já foi salva no histórico. */
+const estimateSignature = (estimate: TripEstimate) =>
+  JSON.stringify([
+    estimate.mode,
+    estimate.cost.legs.map((l) => l.segments?.map((s) => s.from + s.to)),
+    estimate.legs.map((l) => l.route.encodedPolyline.length + ':' + l.route.distanceMeters),
+    estimate.kmPerLiter,
+    estimate.pricePerLiter,
+  ]);
 
-/** Mensagens que pertencem ao passo "Rota" (as demais são de veículo/preço). */
-const isRouteIssue = (issue: string) => issue.startsWith('Rota de') || issue.startsWith('Defina') || issue.includes('parada') || issue.includes('mesmo ponto');
+/** Erro de um campo só depois que algo foi digitado (campo vazio não é erro, é pendência). */
+const fieldError = (value: number | null, validate: (v: number | null) => string | null) =>
+  value === null ? undefined : (validate(value) ?? undefined);
 
 /**
- * Início: mapa em tela cheia, cartão de busca no topo e painel deslizante com o cálculo em 4 passos
- * (Rota → Veículo e preço → Passageiros → Resultado). No computador o painel fica fixo à direita.
+ * Início: mapa em tela cheia, cartão de busca no topo e um único painel com tudo o que a viagem
+ * precisa (tipo de viagem, km por litro e preço do litro). O total aparece assim que os dados
+ * estão completos. No computador o painel fica fixo à direita.
  */
 export function HomePage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
   const isMobile = useIsMobile();
   const draft = useTripDraftStore();
-  const { result, vehicle } = useTripCalculator();
+  const { result } = useTripCalculator();
   const routesState = useTripRoutes();
   const addTrip = useTripHistoryStore((s) => s.add);
   const geolocation = useGeolocation();
 
-  const [snap, setSnap] = useState<SheetSnap>(() => (searchParams.get('passo') === '4' ? 'full' : 'half'));
+  const [snap, setSnap] = useState<SheetSnap>('half');
   const [pickTarget, setPickTarget] = useState<PointTarget | null>(null);
   const [resolvingPoint, setResolvingPoint] = useState(false);
-  const [routeIssues, setRouteIssues] = useState<string[]>([]);
   const [savedSignature, setSavedSignature] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [toastKey, setToastKey] = useState(0);
-
-  // ---- Passos (na URL) ----
-  const stepParam = Number(searchParams.get('passo'));
-  const step = stepParam >= 2 && stepParam <= 4 ? stepParam - 1 : 0;
-  const wizardDepth = (location.state as WizardHistoryState | null)?.wizardDepth ?? 0;
-
-  const pushStep = useCallback(
-    (index: number) => setSearchParams({ passo: String(index + 1) }, { state: { wizardDepth: wizardDepth + 1 } satisfies WizardHistoryState }),
-    [setSearchParams, wizardDepth],
-  );
-  /** Volta "levels" passos; se não foram empilhados aqui (ex.: link aberto direto), substitui a URL. */
-  const popSteps = useCallback(
-    (levels: number, target: number) => {
-      if (wizardDepth >= levels) void navigate(-levels);
-      else setSearchParams(target === 0 ? {} : { passo: String(target + 1) }, { replace: true, state: { wizardDepth: 0 } satisfies WizardHistoryState });
-    },
-    [navigate, setSearchParams, wizardDepth],
-  );
 
   // ---- Pontos da viagem ----
   async function setPointFromCoordinates(target: PointTarget, coords: LatLng, source: 'gps' | 'map', stopIndex?: number) {
     setResolvingPoint(true);
     const point = await pointFromCoordinates(coords, source);
     setResolvingPoint(false);
-    setRouteIssues([]);
     if (target === 'origin') draft.setOrigin(point);
     else if (target === 'destination') draft.setDestination(point);
     else if (stopIndex !== undefined) draft.setStop(stopIndex, point);
@@ -133,106 +108,73 @@ export function HomePage() {
     () =>
       // A volta é desenhada primeiro, para a ida (cor de destaque) ficar por cima.
       [...LEGS_BY_MODE[draft.mode]].reverse().flatMap((direction) => {
-        const leg = draft.routes[direction];
-        if (!leg) return [];
-        return leg.routes.map((route, index) => ({
-          id: `${direction}-${route.index}`,
-          encodedPolyline: route.encodedPolyline,
-          selected: index === draft.selectedRoute[direction],
-          color: LEG_COLORS[direction],
-          onSelect: () => draft.selectRoute(direction, index),
-        }));
+        const route = draft.routes[direction]?.routes[0];
+        if (!route) return [];
+        return [{ id: `${direction}-${route.index}`, encodedPolyline: route.encodedPolyline, color: LEG_COLORS[direction] }];
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [draft.mode, draft.routes, draft.selectedRoute],
+    [draft.mode, draft.routes],
   );
-
-  const suggestedTolls = useMemo(() => {
-    let total = 0;
-    let known = false;
-    for (const direction of LEGS_BY_MODE[draft.mode]) {
-      const toll = selectedLegRoute(draft, direction)?.tollEstimates?.find((t) => t.currencyCode === 'BRL');
-      if (toll) {
-        total += toll.amount;
-        known = true;
-      }
-    }
-    return known ? total : null;
-  }, [draft]);
 
   // ---- Cálculo ----
   const estimate = result.status === 'ready' ? result.estimate : null;
   const signature = estimate ? estimateSignature(estimate) : null;
-  const detailIssues = result.status === 'incomplete' ? result.issues.filter((issue) => !isRouteIssue(issue)) : [];
+  const saved = signature !== null && savedSignature === signature;
+  // Pendências exibidas como orientação (a rota em cálculo já tem o próprio aviso).
+  const pending = result.status === 'incomplete' ? result.issues.filter((issue) => !issue.startsWith('Rota de')) : [];
 
   async function saveToHistory(target: TripEstimate) {
     setSaveError(null);
     try {
-      await addTrip(createTripRecord({ draft, estimate: target, vehicle }));
+      await addTrip(createTripRecord({ draft, estimate: target }));
       setSavedSignature(estimateSignature(target));
       setToastKey(Date.now());
+      hapticTap();
     } catch {
       setSaveError('Não foi possível salvar no histórico deste dispositivo.');
     }
   }
 
-  function goNext() {
-    if (step === 0) {
-      const issues = validateTripPoints(draft);
-      setRouteIssues(issues);
-      if (issues.length > 0) return;
-      pushStep(1);
-    } else if (step === 1) {
-      pushStep(2);
-    } else if (step === 2) {
-      if (result.status !== 'ready') return;
-      draft.setShowResults(true);
-      hapticTap();
-      setSnap('full');
-      pushStep(3);
-      void saveToHistory(result.estimate);
-    }
-  }
+  const header = (
+    <div className="flex items-baseline justify-between gap-3 pb-1">
+      <h1 className="text-xl font-extrabold tracking-[-0.01em] text-ink">Sua viagem</h1>
+      {estimate && (
+        // Total sempre visível no cabeçalho, mesmo com o painel recolhido (o destaque fica no conteúdo).
+        <span className="flex items-baseline gap-1.5 whitespace-nowrap" aria-hidden>
+          <span className="text-xs font-semibold text-ink-3">Total</span>
+          <span className="text-xl font-extrabold tracking-[-0.01em] text-accent-text">{formatCurrency(estimate.cost.fuelCost)}</span>
+        </span>
+      )}
+    </div>
+  );
 
-  function goBack() {
-    if (step > 0) popSteps(1, step - 1);
-  }
-
-  function editTrip() {
-    setSnap('half');
-    popSteps(3, 0);
-  }
-
-  const visibleLegs = LEGS_BY_MODE[draft.mode].map((d) => draft.routes[d]).filter((l) => l !== null);
-
-  // ---- Conteúdo de cada passo ----
-  const routeStep = (
-    <div className="flex flex-col gap-3.5">
+  const content = (
+    <div className="flex flex-col gap-4">
       <SegmentedControl<TripMode>
         label="Tipo de viagem"
         value={draft.mode}
         onChange={draft.setMode}
         options={(Object.keys(SHORT_MODE_LABELS) as TripMode[]).map((mode) => ({ value: mode, label: SHORT_MODE_LABELS[mode] }))}
       />
-      {routeIssues.length > 0 && (
-        <Alert tone="warning" title="Antes de continuar:">
-          <ul className="list-inside list-disc">
-            {routeIssues.map((issue) => <li key={issue}>{issue}</li>)}
-          </ul>
-        </Alert>
-      )}
-      {geolocation.error && <Alert tone="warning">{geolocation.error}</Alert>}
-      {routesState.loading && <Spinner size="sm" label="Calculando rota pelas vias…" />}
-      {routesState.error && (
-        <Alert tone="error" action={<Button size="sm" variant="ghost" onClick={routesState.retry}>Tentar de novo</Button>}>
-          {routesState.error}
-        </Alert>
-      )}
-      {!draft.origin || !draft.destination ? (
-        routeIssues.length === 0 && <p className="text-sm text-ink-2">Defina a origem e o destino no topo da tela para ver as rotas.</p>
-      ) : (
-        visibleLegs.map((leg) => <RouteOptions key={leg.direction} leg={leg} selectedIndex={draft.selectedRoute[leg.direction]} onSelect={draft.selectRoute} />)
-      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        <DecimalInput
+          label="Seu carro faz"
+          suffix="km/l"
+          placeholder="Ex.: 12"
+          value={draft.kmPerLiter}
+          onChange={draft.setKmPerLiter}
+          error={fieldError(draft.kmPerLiter, validateKmPerLiter)}
+        />
+        <DecimalInput
+          label="Preço do litro"
+          prefix="R$"
+          placeholder="0,00"
+          value={draft.pricePerLiter}
+          onChange={draft.setPricePerLiter}
+          error={fieldError(draft.pricePerLiter, validatePrice)}
+        />
+      </div>
+
       {draft.stops.length > 0 && draft.mode !== 'outbound' && (
         <Toggle
           label="Voltar passando pelas paradas"
@@ -241,104 +183,42 @@ export function HomePage() {
           onChange={draft.setReturnViaStops}
         />
       )}
-      {draft.stops.length > 0 && <p className="text-xs text-ink-3">Com paradas, o Google calcula um único caminho por sentido (sem rotas alternativas).</p>}
-    </div>
-  );
 
-  const resultStep = (
-    <>
+      {geolocation.error && <Alert tone="warning">{geolocation.error}</Alert>}
+      {routesState.loading && <Spinner size="sm" label="Calculando o caminho mais rápido…" />}
+      {routesState.error && (
+        <Alert tone="error" action={<Button size="sm" variant="ghost" onClick={routesState.retry}>Tentar de novo</Button>}>
+          {routesState.error}
+        </Alert>
+      )}
+
       {estimate ? (
-        <TripSummary
-          estimate={estimate}
-          vehicleName={vehicle?.name}
-          actions={
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                size="lg"
-                className="col-span-2 min-h-[52px]"
-                variant="primary"
-                icon={savedSignature === signature ? <Check size={18} /> : undefined}
-                disabled={savedSignature === signature}
-                onClick={() => void saveToHistory(estimate)}
-              >
-                {savedSignature === signature ? 'Salva em Minhas Viagens' : 'Salvar viagem'}
-              </Button>
-              <Button variant="secondary" className="min-h-12" onClick={editTrip}>
-                Editar viagem
-              </Button>
-              <Button variant="secondary" className="min-h-12" onClick={() => void navigate('/combustiveis')}>
-                Comparar combustíveis
-              </Button>
-              <Button variant="secondary" className="col-span-2 min-h-12" onClick={() => void navigate('/postos')}>
-                Postos no caminho
-              </Button>
-            </div>
-          }
-        />
+        <TripSummary estimate={estimate} />
       ) : (
-        <Alert tone="info">O resumo será exibido assim que os dados estiverem completos.</Alert>
+        pending.length > 0 && (
+          <div className="rounded-2xl border border-dashed border-line px-4 py-3">
+            <p className="text-[13px] font-bold text-ink-2">Para ver quanto vai gastar:</p>
+            <ul className="mt-1 list-inside list-disc text-[13px] text-ink-3">
+              {pending.map((issue) => <li key={issue}>{issue}</li>)}
+            </ul>
+          </div>
+        )
       )}
       {saveError && <Alert tone="error">{saveError}</Alert>}
-    </>
-  );
-
-  const stepContent = [
-    routeStep,
-    <VehicleFuelSection key="vehicle" />,
-    <PassengersSection
-      key="people"
-      passengers={draft.passengers}
-      includeDriver={draft.includeDriver}
-      expenses={draft.expenses}
-      onPassengersChange={draft.setPassengers}
-      onIncludeDriverChange={draft.setIncludeDriver}
-      onExpenseChange={draft.setExpense}
-      suggestedTolls={suggestedTolls}
-    />,
-    resultStep,
-  ][step];
-
-  const nextDisabled = (step === 1 && detailIssues.length > 0) || (step === 2 && result.status !== 'ready');
-  const footer =
-    step < 3 ? (
-      <div className="flex flex-col gap-2">
-        {nextDisabled && (step === 1 ? detailIssues : result.status === 'incomplete' ? result.issues : []).slice(0, 1).map((issue) => (
-          <p key={issue} className="text-center text-xs text-ink-3">{issue}</p>
-        ))}
-        <div className="flex gap-2.5">
-          {step > 0 && (
-            <Button size="lg" variant="secondary" className="w-24 shrink-0 px-0" onClick={goBack}>
-              Voltar
-            </Button>
-          )}
-          <Button size="lg" className="flex-1" disabled={nextDisabled} loading={step === 0 && routesState.loading} onClick={goNext}>
-            {step === 2 ? 'Calcular viagem' : 'Continuar'}
-          </Button>
-        </div>
-      </div>
-    ) : undefined;
-
-  const header = (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-xl font-extrabold tracking-[-0.01em] text-ink">{STEPS[step]}</h1>
-        {step === 3 && estimate ? (
-          // Total sempre visível no cabeçalho, mesmo com o painel recolhido (o destaque fica no conteúdo).
-          <span className="flex items-baseline gap-1.5 whitespace-nowrap" aria-hidden>
-            <span className="text-xs font-semibold text-ink-3">Total</span>
-            <span className="text-xl font-extrabold tracking-[-0.01em] text-accent-text">{formatCurrency(estimate.split.total)}</span>
-          </span>
-        ) : (
-          <span className="text-[13px] font-semibold whitespace-nowrap text-ink-3">Passo {step + 1} de 4</span>
-        )}
-      </div>
-      <div className="grid grid-cols-4 gap-1.5" aria-hidden>
-        {STEPS.map((name, index) => (
-          <span key={name} className={`h-1 rounded-sm transition-colors duration-300 ${index <= step ? 'bg-accent' : 'bg-line'}`} />
-        ))}
-      </div>
     </div>
   );
+
+  const footer = estimate ? (
+    <Button
+      size="lg"
+      className="w-full"
+      icon={saved ? <Check size={18} /> : undefined}
+      disabled={saved}
+      onClick={() => void saveToHistory(estimate)}
+    >
+      {saved ? 'Salva em Minhas Viagens' : 'Salvar viagem'}
+    </Button>
+  ) : undefined;
 
   const locateButton = (
     <button
@@ -378,17 +258,7 @@ export function HomePage() {
 
       {/* Cartão de busca e atalhos sobre o mapa */}
       <div className="pointer-events-none absolute inset-x-3 top-[calc(env(safe-area-inset-top)+8px)] z-30 flex flex-col items-start gap-1.5 md:inset-x-auto md:top-4 md:left-4 md:w-[400px]">
-        <TripSearchCard
-          className="pointer-events-auto w-full"
-          onOriginChange={(point) => {
-            setRouteIssues([]);
-            draft.setOrigin(point);
-          }}
-          onDestinationChange={(point) => {
-            setRouteIssues([]);
-            draft.setDestination(point);
-          }}
-        />
+        <TripSearchCard className="pointer-events-auto w-full" onOriginChange={draft.setOrigin} onDestinationChange={draft.setDestination} />
         <div className="mt-1.5 flex flex-col items-start gap-1.5">
           {isGoogleMapsConfigured && (
             <>
@@ -421,19 +291,8 @@ export function HomePage() {
 
       {!isMobile && <div className="absolute right-[452px] bottom-6 z-20">{locateButton}</div>}
 
-      <MapSheet
-        label="Cálculo da viagem"
-        docked={!isMobile}
-        snap={snap}
-        onSnapChange={setSnap}
-        header={header}
-        footer={footer}
-        above={locateButton}
-        contentKey={step}
-      >
-        <div key={step} className="animate-fade-in">
-          {stepContent}
-        </div>
+      <MapSheet label="Cálculo da viagem" docked={!isMobile} snap={snap} onSnapChange={setSnap} header={header} footer={footer} above={locateButton}>
+        {content}
       </MapSheet>
 
       {toastKey > 0 && (

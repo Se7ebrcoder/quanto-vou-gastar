@@ -16,24 +16,12 @@ export const router = createBrowserRouter(
     children: [
       { index: true, element: <HomePage /> },
       {
-        path: 'veiculos',
-        lazy: async () => ({ Component: (await import('@/modules/vehicles/pages/VehiclesPage')).VehiclesPage }),
-      },
-      {
         path: 'viagens',
         lazy: async () => ({ Component: (await import('@/modules/trip-history/pages/TripHistoryPage')).TripHistoryPage }),
       },
       {
         path: 'viagens/:id',
         lazy: async () => ({ Component: (await import('@/modules/trip-history/pages/TripDetailsPage')).TripDetailsPage }),
-      },
-      {
-        path: 'combustiveis',
-        lazy: async () => ({ Component: (await import('@/modules/fuel-comparison/pages/FuelsPage')).FuelsPage }),
-      },
-      {
-        path: 'postos',
-        lazy: async () => ({ Component: (await import('@/modules/gas-stations/pages/GasStationsPage')).GasStationsPage }),
       },
       { path: '*', element: <NotFoundPage /> },
     ],

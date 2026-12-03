@@ -21,7 +21,7 @@ O site fica em `https://se7ebrcoder.github.io/quanto-vou-gastar/` e é publicado
 - Adicione o referenciador `https://se7ebrcoder.github.io/*` à chave de navegador.
 - A chave de servidor fica restrita só por API, porque o Render grátis não tem IP fixo.
 
-O `VITE_BASE` (subpasta do site) é definido pelo próprio workflow. O `404.html` é uma cópia do `index.html` e faz os links diretos (`/quanto-vou-gastar/veiculos`) abrirem o app.
+O `VITE_BASE` (subpasta do site) é definido pelo próprio workflow. O `404.html` é uma cópia do `index.html` e faz os links diretos (`/quanto-vou-gastar/viagens`) abrirem o app.
 
 ## Opção 1 — Docker Compose (um servidor)
 1. `cp backend/.env.example backend/.env` e preencha `GOOGLE_MAPS_SERVER_KEY`.
@@ -39,5 +39,5 @@ O `VITE_BASE` (subpasta do site) é definido pelo próprio workflow. O `404.html
 ## Checklist
 - [ ] HTTPS ativo.
 - [ ] Chave de navegador restrita por referenciador (domínio do app) e às APIs Maps JavaScript + Places (New).
-- [ ] Chave de servidor restrita por IP e às APIs Routes, Places (New) e Geocoding.
+- [ ] Chave de servidor restrita às APIs Routes e Geocoding (e por IP, quando o servidor tiver IP fixo).
 - [ ] Cotas e alertas de faturamento configurados no Google Cloud.

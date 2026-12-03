@@ -6,23 +6,17 @@ import { PageHeader } from '@/components/navigation/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ESTIMATE_DISCLAIMER } from '@/constants/app.constants';
-import { FUEL_LABELS } from '@/modules/fuel/constants/fuel.constants';
 import { LEG_LABELS, TRIP_MODE_LABELS } from '@/modules/trip-calculator/constants/trip.constants';
 import { useTripDraftStore } from '@/modules/trip-calculator/store/trip-draft.store';
-import { CONSUMPTION_PROFILE_LABELS } from '@/modules/vehicles/constants/vehicle.constants';
-import { useVehiclesStore } from '@/modules/vehicles/store/vehicles.store';
 import { formatCurrency, formatDateTime, formatDuration, formatKm, formatKmPerLiter, formatLiters } from '@/utils/format';
 import { tripRecordToDraft } from '../services/trip-history.service';
 import { useTripHistoryStore } from '../store/trip-history.store';
-
-const EXPENSE_LABELS = { tolls: 'Pedágios', parking: 'Estacionamento', food: 'Alimentação', other: 'Outras' } as const;
 
 export function TripDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const trip = useTripHistoryStore((s) => s.trips.find((t) => t.id === id));
   const removeTrip = useTripHistoryStore((s) => s.remove);
-  const vehicles = useVehiclesStore((s) => s.vehicles);
   const loadDraft = useTripDraftStore((s) => s.loadDraft);
 
   if (!trip) {
@@ -57,9 +51,6 @@ export function TripDetailsPage() {
       <div className="rounded-[22px] bg-hero p-5 text-on-hero">
         <p className="text-sm opacity-85">Custo estimado</p>
         <p className="text-4xl font-bold tabular-nums">{formatCurrency(trip.totals.total)}</p>
-        {trip.totals.perPerson !== null && trip.participants > 1 && (
-          <p className="mt-1 text-sm opacity-85">{formatCurrency(trip.totals.perPerson)} por pessoa · {trip.participants} pessoas</p>
-        )}
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -67,13 +58,11 @@ export function TripDetailsPage() {
         <StatCard label="Distância" value={formatKm(trip.totals.distanceKm)} />
         <StatCard label="Tempo" value={formatDuration(trip.totals.durationSeconds)} />
         <StatCard label="Litros" value={formatLiters(trip.totals.liters)} />
-        <StatCard label="Veículo" value={trip.vehicle?.name ?? 'Personalizado'} />
-        <StatCard label="Consumo" value={formatKmPerLiter(trip.kmPerLiter)} hint={CONSUMPTION_PROFILE_LABELS[trip.consumptionProfile]} />
-        <StatCard label="Preço/L" value={formatCurrency(trip.pricePerLiter)} hint={trip.fuelType ? FUEL_LABELS[trip.fuelType] : undefined} />
-        <StatCard label="Combustível" value={formatCurrency(trip.totals.fuelCost)} />
+        <StatCard label="Consumo" value={formatKmPerLiter(trip.kmPerLiter)} />
+        <StatCard label="Preço do litro" value={formatCurrency(trip.pricePerLiter)} />
       </div>
 
-      <Card title="Trechos e despesas">
+      <Card title="Trechos">
         <ul className="space-y-1 text-sm tabular-nums">
           {trip.totals.legs.map((leg) => (
             <li key={leg.direction}>
@@ -93,14 +82,6 @@ export function TripDetailsPage() {
               )}
             </li>
           ))}
-          {(Object.keys(EXPENSE_LABELS) as Array<keyof typeof EXPENSE_LABELS>)
-            .filter((key) => trip.expenses[key] > 0)
-            .map((key) => (
-              <li key={key} className="flex justify-between text-slate-600">
-                <span>{EXPENSE_LABELS[key]}</span>
-                <span>{formatCurrency(trip.expenses[key])}</span>
-              </li>
-            ))}
         </ul>
       </Card>
 
@@ -110,11 +91,11 @@ export function TripDetailsPage() {
         <Button
           icon={<RotateCcw size={16} />}
           onClick={() => {
-            loadDraft(tripRecordToDraft(trip, vehicles.map((v) => v.id)));
+            loadDraft(tripRecordToDraft(trip));
             navigate('/');
           }}
         >
-          Refazer simulação
+          Refazer viagem
         </Button>
         <Button
           variant="danger"
@@ -129,7 +110,7 @@ export function TripDetailsPage() {
           Excluir
         </Button>
       </div>
-      <p className="text-xs text-slate-500">Ao refazer, as rotas salvas são reaproveitadas (funciona offline) e o preço atual do combustível é usado.</p>
+      <p className="text-xs text-slate-500">Ao refazer, a viagem volta para o Início com as mesmas rotas, consumo e preço — é só ajustar o que mudou.</p>
     </div>
   );
 }

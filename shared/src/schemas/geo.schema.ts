@@ -12,7 +12,6 @@ export const routeCalculationRequestSchema = z.object({
   origin: latLngSchema,
   destination: latLngSchema,
   intermediates: z.array(latLngSchema).max(MAX_ROUTE_INTERMEDIATES).optional().default([]),
-  alternatives: z.boolean().optional().default(true),
 });
 
 export const geocodeQuerySchema = z

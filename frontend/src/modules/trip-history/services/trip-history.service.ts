@@ -1,20 +1,16 @@
+import type { LegRoutes } from '@/modules/routes/types/route.types';
 import type { TripDraft } from '@/modules/trip-calculator/store/trip-draft.store';
 import type { TripEstimate } from '@/modules/trip-calculator/types/trip-estimate.types';
-import type { Vehicle } from '@/modules/vehicles/types/vehicle.types';
+import type { LegDirection } from '@/modules/trip-calculator/types/trip.types';
 import { roundMoney } from '@/utils/format';
 import { createId } from '@/utils/id';
 import type { TripRecord } from '../types/trip-history.types';
 
-/** Monta o registro de histórico a partir da simulação atual. */
-export function createTripRecord(params: {
-  draft: TripDraft;
-  estimate: TripEstimate;
-  vehicle: Vehicle | null;
-  now?: Date;
-}): TripRecord {
-  const { draft, estimate, vehicle, now = new Date() } = params;
+/** Monta o registro de histórico a partir da viagem atual. */
+export function createTripRecord(params: { draft: TripDraft; estimate: TripEstimate; now?: Date }): TripRecord {
+  const { draft, estimate, now = new Date() } = params;
   if (!draft.origin || !draft.destination) throw new Error('Origem e destino são obrigatórios.');
-  const { cost, split } = estimate;
+  const { cost } = estimate;
   return {
     id: createId(),
     createdAt: now.toISOString(),
@@ -24,50 +20,37 @@ export function createTripRecord(params: {
     returnViaStops: draft.returnViaStops,
     mode: draft.mode,
     routes: draft.routes,
-    selectedRoute: draft.selectedRoute,
-    vehicle: vehicle ? { id: vehicle.id, name: vehicle.name } : null,
-    fuelType: estimate.fuelType,
-    consumptionProfile: estimate.consumption.profileUsed,
-    kmPerLiter: estimate.consumption.kmPerLiter,
+    kmPerLiter: estimate.kmPerLiter,
     pricePerLiter: estimate.pricePerLiter,
-    passengers: draft.passengers,
-    includeDriver: draft.includeDriver,
-    participants: split.participants,
-    expenses: draft.expenses,
     totals: {
       legs: cost.legs,
       distanceKm: cost.totalDistanceKm,
       durationSeconds: cost.totalDurationSeconds,
       liters: cost.totalLiters,
-      fuelCost: roundMoney(cost.fuelCost),
-      expensesTotal: roundMoney(split.expensesTotal),
-      total: roundMoney(split.total),
-      perPerson: split.perPerson === null ? null : roundMoney(split.perPerson),
+      total: roundMoney(cost.fuelCost),
     },
   };
 }
 
 /**
- * Converte um registro em rascunho para refazer a simulação (inclusive offline, pois as rotas vêm salvas).
- * Se o veículo foi excluído, usa o consumo registrado como personalizado.
+ * Converte um registro em rascunho para refazer a viagem (inclusive offline, pois as rotas vêm salvas).
+ * Em registros antigos, mantém apenas a rota que tinha sido escolhida.
  */
-export function tripRecordToDraft(record: TripRecord, existingVehicleIds: string[]): Partial<TripDraft> {
-  const vehicleStillExists = record.vehicle !== null && existingVehicleIds.includes(record.vehicle.id);
+export function tripRecordToDraft(record: TripRecord): Partial<TripDraft> {
+  const leg = (direction: LegDirection): LegRoutes | null => {
+    const saved = record.routes[direction];
+    if (!saved) return null;
+    const chosen = saved.routes[record.selectedRoute?.[direction] ?? 0] ?? saved.routes[0];
+    return chosen ? { ...saved, routes: [chosen] } : null;
+  };
   return {
     origin: record.origin,
     destination: record.destination,
     stops: record.stops ?? [],
     returnViaStops: record.returnViaStops ?? false,
     mode: record.mode,
-    routes: record.routes,
-    selectedRoute: record.selectedRoute,
-    vehicleId: vehicleStillExists ? record.vehicle!.id : null,
-    fuelType: record.fuelType,
-    consumptionProfile: vehicleStillExists ? record.consumptionProfile : 'custom',
-    customKmPerLiter: vehicleStillExists ? null : record.kmPerLiter,
-    passengers: record.passengers,
-    includeDriver: record.includeDriver,
-    expenses: record.expenses,
-    showResults: true,
+    routes: { outbound: leg('outbound'), return: leg('return') },
+    kmPerLiter: record.kmPerLiter,
+    pricePerLiter: record.pricePerLiter,
   };
 }

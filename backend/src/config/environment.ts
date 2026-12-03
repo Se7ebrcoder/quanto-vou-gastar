@@ -7,7 +7,7 @@ const environmentSchema = z.object({
   HOST: z.string().default('0.0.0.0'),
   /** Origens permitidas no CORS, separadas por vírgula. */
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:4173'),
-  /** Chave de servidor do Google Maps Platform (Routes, Places, Geocoding). Nunca enviar ao frontend. */
+  /** Chave de servidor do Google Maps Platform (Routes e Geocoding). Nunca enviar ao frontend. */
   GOOGLE_MAPS_SERVER_KEY: z.string().optional().default(''),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(60),
   RATE_LIMIT_WINDOW: z.string().default('1 minute'),

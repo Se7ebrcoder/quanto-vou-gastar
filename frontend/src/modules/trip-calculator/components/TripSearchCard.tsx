@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { ArrowUpDown, ChevronUp, X } from 'lucide-react';
+import { ArrowUpDown, ChevronUp, Trash } from 'lucide-react';
 import type { GeoPoint } from '@qvg/shared';
 import { PlaceSearchInput } from '@/modules/maps/components/PlaceSearchInput';
 import { useTripDraftStore } from '../store/trip-draft.store';
@@ -63,7 +63,7 @@ export function TripSearchCard({ onOriginChange, onDestinationChange, className 
                       </button>
                     )}
                     <button type="button" aria-label={`Remover parada ${index + 1}`} onClick={() => removeStop(index)} className="grid size-8 place-items-center rounded-lg text-ink-3 hover:text-danger">
-                      <X size={16} />
+                      <Trash size={15} />
                     </button>
                   </>
                 }

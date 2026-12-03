@@ -12,11 +12,4 @@ export class RoutesController {
     const body: ApiSuccess<RouteCalculationResponse> = { data };
     return reply.send(body);
   };
-
-  alternatives = async (request: FastifyRequest, reply: FastifyReply) => {
-    const input = validate(routeCalculationRequestSchema, request.body);
-    const data = await this.service.calculate({ ...input, alternatives: true });
-    const body: ApiSuccess<RouteCalculationResponse> = { data };
-    return reply.send(body);
-  };
 }
