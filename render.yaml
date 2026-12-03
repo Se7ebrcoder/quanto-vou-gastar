@@ -6,7 +6,8 @@ services:
     runtime: node
     plan: free
     region: virginia
-    buildCommand: npm ci && npm run build --workspace backend
+    # --include=dev: com NODE_ENV=production o npm pularia o tsup (ferramenta de build).
+    buildCommand: npm ci --include=dev && npm run build --workspace backend
     startCommand: npm run start --workspace backend
     healthCheckPath: /api/v1/health
     autoDeploy: true
